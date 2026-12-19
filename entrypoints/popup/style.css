@@ -1,30 +1,7 @@
-@import 'tailwindcss';
+@import '../../assets/theme.css';
 
 :root {
   color-scheme: light dark;
-  --surface: #ffffff;
-  --ink: #18181b;
-  --muted: #52525b;
-  --track: #71717a;
-  --accent: #1d4ed8;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface: #18181b;
-    --ink: #fafafa;
-    --muted: #a1a1aa;
-    --track: #71717a;
-    --accent: #60a5fa;
-  }
-}
-
-@theme inline {
-  --color-surface: var(--surface);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-track: var(--track);
-  --color-accent: var(--accent);
 }
 
 @utility switch {
