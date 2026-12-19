@@ -1,0 +1,45 @@
+/** Creates an element whose content is always plain text or other elements, never HTML. */
+export function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className: string,
+  ...children: (Node | string)[]
+): HTMLElementTagNameMap[K] {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.append(...children);
+  return element;
+}
+
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+
+const ICON_PATHS = {
+  translate: ['M3 5h10', 'M8 3v2', 'M11 5c-1 4-4 7-8 9', 'M5 8c1 3 4 5 7 6', 'M12 21l4.5-10L21 21', 'M13.5 18h6'],
+  pronounce: ['M4 9v6h4l5 4V5L8 9z', 'M16 9a4 4 0 0 1 0 6', 'M18.5 6.5a8 8 0 0 1 0 11'],
+  copy: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
+  close: ['M6 6l12 12', 'M18 6L6 18'],
+};
+
+function createIcon(paths: string[]): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NAMESPACE, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'size-5 fill-none stroke-current stroke-2');
+  for (const d of paths) {
+    const path = document.createElementNS(SVG_NAMESPACE, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
+export function createIconButton(label: string, icon: keyof typeof ICON_PATHS): HTMLButtonElement {
+  const button = el(
+    'button',
+    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-accent',
+    createIcon(ICON_PATHS[icon]),
+  );
+  button.type = 'button';
+  button.title = label;
+  button.ariaLabel = label;
+  return button;
+}

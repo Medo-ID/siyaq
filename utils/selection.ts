@@ -9,8 +9,13 @@ export function isSingleWord(text: string): boolean {
   return SINGLE_WORD.test(text.replace(EDGE_PUNCTUATION, ''));
 }
 
+export interface ReadableSelection {
+  text: string;
+  range: Range;
+}
+
 /** Returns the selected page text, or null when there is nothing we should act on. */
-export function getReadableSelection(doc: Document): { text: string; range: Range } | null {
+export function getReadableSelection(doc: Document): ReadableSelection | null {
   const selection = doc.getSelection();
   if (!selection || selection.isCollapsed || selection.rangeCount === 0) return null;
   if ([selection.anchorNode, selection.focusNode, getFocusedElement(doc)].some(isEditable)) return null;

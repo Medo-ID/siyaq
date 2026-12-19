@@ -17,18 +17,14 @@
   }
 }
 
-/* Sizes use px because rem would follow each website's root font size. */
-@theme {
-  --spacing: 4px;
-  --radius-lg: 8px;
-  --text-xs: 12px;
-  --text-sm: 14px;
-}
-
 @theme inline {
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-track: var(--track);
   --color-accent: var(--accent);
+}
+
+@theme {
+  --font-arabic: 'Noto Naskh Arabic', 'Segoe UI', system-ui, sans-serif;
 }

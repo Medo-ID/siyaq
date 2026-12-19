@@ -27,3 +27,7 @@ web-ext.config.ts
 
 # Secrets
 .env*
+
+# Downloaded by scripts/download-translation-engine.mjs
+public/translation/*
+!public/translation/NOTICE.txt

@@ -7,7 +7,10 @@ import {
 } from '#imports';
 import { sendMessage } from '@/utils/messages';
 import { getSelectionEnd, placeNearSelection } from '@/utils/position';
-import { getReadableSelection } from '@/utils/selection';
+import { getReadableSelection, isSingleWord, type ReadableSelection } from '@/utils/selection';
+import { findSentence, readSurroundingText } from '@/utils/sentence';
+import type { TranslationRequest, TranslationResult } from '@/utils/translation/translate-selection';
+import { createCard } from './card';
 import { createToolbar } from './toolbar';
 
 const SELECTION_SETTLE_MS = 150;
@@ -19,7 +22,9 @@ export default defineContentScript({
   cssInjectionMode: 'ui',
 
   main(ctx) {
-    let ui: ShadowRootContentScriptUi<HTMLElement> | undefined;
+    let ui: ShadowRootContentScriptUi<void> | undefined;
+    let cardRange: Range | undefined;
+    let cardTextTop = 0;
     let isSelecting = false;
     let latestUpdate = 0;
     let timer: number | undefined;
@@ -29,7 +34,15 @@ export default defineContentScript({
     function hide() {
       latestUpdate++;
       clearTimeout(timer);
-      if (ui?.mounted) ui.remove();
+      cardRange = undefined;
+      if (ui?.shadowHost.isConnected) ui.remove();
+    }
+
+    function show(element: HTMLElement, range: Range) {
+      if (!ui) return;
+      if (!ui.shadowHost.isConnected) ui.mount();
+      ui.uiContainer.replaceChildren(element);
+      moveToSelection(element, range);
     }
 
     async function update() {
@@ -41,21 +54,45 @@ export default defineContentScript({
       ui ??= await createUi(ctx);
       const selection = getReadableSelection(document);
       if (thisUpdate !== latestUpdate || !selection) return;
+      show(createToolbar((event) => openCard(selection, event)), selection.range);
+    }
 
-      ui.mount();
-      if (ui.mounted) moveToSelection(ui.mounted, selection.range);
+    async function openCard(selection: ReadableSelection, event: MouseEvent) {
+      const range = selection.range.cloneRange();
+      const request = createRequest(selection);
+      const card = createCard(request, hide);
+      const thisUpdate = ++latestUpdate;
+      cardRange = range;
+      cardTextTop = getSelectionEnd(range).top;
+      show(card.element, range);
+      const isKeyboardClick = event.detail === 0;
+      if (isKeyboardClick) card.focus();
+
+      const result = await requestTranslation(request);
+      if (thisUpdate !== latestUpdate) return;
+      card.show(result);
+      moveToSelection(card.element, range);
     }
 
     function scheduleUpdate() {
       clearTimeout(timer);
-      if (!isSelecting) timer = ctx.setTimeout(update, SELECTION_SETTLE_MS);
+      if (!isSelecting && !cardRange) timer = ctx.setTimeout(update, SELECTION_SETTLE_MS);
+    }
+
+    /** The icons disappear on scroll, but an open card moves with its text. */
+    function onScroll() {
+      const card = ui?.uiContainer.firstElementChild;
+      if (!cardRange || !(card instanceof HTMLElement)) return hide();
+      const textTop = getSelectionEnd(cardRange).top;
+      card.style.top = `${parseFloat(card.style.top) + textTop - cardTextTop}px`;
+      cardTextTop = textTop;
     }
 
     // Capture listeners still run when the page stops event propagation.
     const options = { capture: true, passive: true };
 
     ctx.addEventListener(document, 'selectionchange', scheduleUpdate);
-    ctx.addEventListener(window, 'scroll', hide, options);
+    ctx.addEventListener(window, 'scroll', onScroll, options);
     ctx.addEventListener(window, 'resize', hide, options);
     ctx.addEventListener(
       window,
@@ -92,22 +129,35 @@ export default defineContentScript({
 
 function createUi(ctx: ContentScriptContext) {
   return createShadowRootUi(ctx, {
-    name: 'reader-toolbar',
+    name: 'reader-ui',
     position: 'inline',
     anchor: 'html',
+    isolateEvents: true,
     onMount(container) {
-      const toolbar = createToolbar();
-      container.append(toolbar);
-      return toolbar;
+      // Clicking our UI must not clear the page's selection.
+      container.onmousedown = (event) => event.preventDefault();
     },
   });
 }
 
-function moveToSelection(toolbar: HTMLElement, range: Range) {
-  const { left, top } = placeNearSelection(getSelectionEnd(range), toolbar.getBoundingClientRect(), {
+function createRequest({ text, range }: ReadableSelection): TranslationRequest {
+  if (!isSingleWord(text)) return { kind: 'phrase', text };
+  return { kind: 'word', ...findSentence(readSurroundingText(range)) };
+}
+
+async function requestTranslation(request: TranslationRequest): Promise<TranslationResult> {
+  try {
+    return await sendMessage('translate', request);
+  } catch {
+    return { kind: 'error', reason: 'failed' };
+  }
+}
+
+function moveToSelection(element: HTMLElement, range: Range) {
+  const { left, top } = placeNearSelection(getSelectionEnd(range), element.getBoundingClientRect(), {
     width: document.documentElement.clientWidth,
     height: window.innerHeight,
   });
-  toolbar.style.left = `${left}px`;
-  toolbar.style.top = `${top}px`;
+  element.style.left = `${left}px`;
+  element.style.top = `${top}px`;
 }

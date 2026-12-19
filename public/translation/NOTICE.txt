@@ -1,0 +1,10 @@
+The files in this folder come from Mozilla and are licensed under the Mozilla
+Public License 2.0: https://mozilla.org/MPL/2.0/
+
+- bergamot-translator.js, bergamot-translator.wasm: the Bergamot translation engine.
+  Source: https://github.com/mozilla/translations
+- model.enar.bin, shortlist.enar.bin, vocab.enar.spm: the English-Arabic model, version 3.0.
+  Source: https://github.com/mozilla/translations
+
+They are unmodified. Exact download locations and checksums are in
+scripts/download-translation-engine.mjs in this project's repository.

@@ -1,7 +1,11 @@
 import { defineExtensionMessaging } from '@webext-core/messaging';
+import type { TranslationRequest, TranslationResult } from './translation/translate-selection';
 
 interface ProtocolMap {
   isActive(): boolean;
+  translate(request: TranslationRequest): TranslationResult;
+  /** Sent only by the background to Chrome's offscreen page. */
+  runLocalModel(input: { text: string; html: boolean }): string;
 }
 
 const ignore = () => {};
