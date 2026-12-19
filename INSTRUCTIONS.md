@@ -27,7 +27,7 @@ Must work in **both Chrome and Firefox**, using local/on-device solutions wherev
 - English -> Arabic translation of words, phrases, and sentences.
 - The contextual meaning of a selected word, plus its literal meaning.
 - Pronunciation with the Web Speech API, including Slow.
-- Lowering other accessible tabs' audio during pronunciation, then restoring it.
+- Lowering accessible audio in all tabs, including the one being read, during pronunciation, then restoring it.
 - Settings and per-site controls.
 
 ### Layer 2: Optional enhancements (in the MLP, off until the user enables them)
@@ -162,15 +162,15 @@ Replaces Gemini, whose API terms say it is "not for consumer use".
 - If no usable English voice exists, show a short, friendly message.
 - **Slow** uses a fixed `0.6x` rate, independent of the normal speech-rate setting.
 
-### Core: lowering other tabs' audio
+### Core: lowering browser audio
 
 Part of the MLP. Do not postpone it.
 
-- When speech starts, lower accessible `<audio>`/`<video>` elements in other tabs to 25% of their original volume. Never mute or stop them.
+- When speech starts, lower accessible `<audio>`/`<video>` elements in all tabs, including the one being read, to 25% of their original volume. Never mute or stop them.
 - Restore original volumes when speech ends, is cancelled, or fails, including when the reading tab closes or the extension context is lost.
 - Handle media elements that appear during playback.
 - Apply this to every accessible tab, including sites where the user disabled the extension. On those sites only the volume changes; no extension UI appears.
-- Never modify the current reading tab's audio.
+- Never lower our own pronunciation.
 - Best effort. Document the limits: browser-restricted pages, inaccessible tabs and frames, Web Audio API sources, and media not attached to the page.
 - Investigate the minimum permissions in each browser. Explain any new permission and get my approval first.
 
@@ -225,7 +225,7 @@ Rules:
 
 - Entrypoints (WXT file-based):
   - `entrypoints/content/`: selection detection, Shadow DOM UI, and media volume control.
-  - `entrypoints/background.ts`: online provider calls, message handling, and coordination of other tabs' audio.
+  - `entrypoints/background.ts`: online provider calls, message handling, and coordination of audio lowering.
   - `entrypoints/popup/`: settings UI.
   - Add an offscreen document (a hidden extension page) only if the translation investigation requires it and I approve.
 - Shared code goes in `utils/`: providers, message types, settings schema.
@@ -243,6 +243,7 @@ Rules:
   - No `tabs`, `history`, `cookies`, or `webRequest` permission unless I approve it.
 - **Network**: user text may only be sent to a provider the user has explicitly enabled and consented to. Make these calls from the background context, never from content scripts.
 - **Credentials** (the user's own API keys):
+  - The user adds a key once. It stays saved until they delete it or remove the extension. Never ask for it again each session, and do not add a password.
   - Store them in `storage.local`, separate from other settings. Only the background and the settings page may access them.
   - Restrict `storage.local` to trusted extension contexts with `setAccessLevel` where supported. Content scripts get the settings they need through messages, never keys.
   - Never log keys, put them in URLs, or send them anywhere except their own provider over HTTPS.
@@ -289,7 +290,7 @@ Rules:
 3. Settings storage plus a minimal popup (global and per-site enable/disable).
 4. Selection detection plus the two floating icons (Shadow DOM).
 5. Core translation and the card in both browsers.
-6. Core pronunciation, Slow, and lowering other tabs' audio.
+6. Core pronunciation, Slow, and lowering browser audio.
 7. Optional translation providers: OpenRouter and MyMemory, with consent.
 8. Optional speech provider: Chirp 3 HD.
 9. Accessibility, theming, and RTL polish.
@@ -299,7 +300,9 @@ Write tests within each milestone, not at the end. The MLP is complete only when
 
 ### WXT documentation (`wxt-docs` skill)
 
-- The skill ships inside the `wxt` package and is linked at `.claude/skills/wxt-docs/`. Use it for ANY WXT question, so answers match the version in `package.json`.
+- The skill lives at `.claude/skills/wxt-docs/`. Use it for ANY WXT question, so answers match the installed version.
+- WXT 0.21.5 does not include the skill; it was added to WXT's repository after that release. Until a release ships it, use a copy from WXT's official repository, pinned to a commit and added by me. After upgrading to a release that includes it, replace the copy with the packaged skill.
+- Use the implementation recommended in the docs for the installed version, so other developers can follow it easily. If we must deviate, explain why and ask first.
 - **One-time exception:** Milestone 1 may proceed without it, strictly for scaffolding and verifying the initial project. Use wxt.dev for that work.
 - After Milestone 1, stop and tell me what is required to add the skill. I will approve it myself.
 - From Milestone 2 onward, confirm at the start of each session that the skill is present. If it's missing, STOP and tell me.
@@ -314,4 +317,4 @@ Resolve each one before implementing the affected feature. Remove it from this l
 2. **Translator API:** which extension contexts can use it?
 3. **OpenRouter:** does its sign-in flow work from an extension in both browsers, which model gives the best Arabic, and do free models work without buying credits? Its terms and its limits page disagree on the last point.
 4. **Chirp 3 authentication:** does the API accept a user's API key? If not, which user-owned credential flow is safe and practical in both browsers?
-5. **Other tabs' audio:** can it work without extra permissions?
+5. **Lowering browser audio:** can it work without extra permissions?
