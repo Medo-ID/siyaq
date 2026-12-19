@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+  --surface: #ffffff;
+  --ink: #18181b;
+  --muted: #52525b;
+  --track: #71717a;
+  --accent: #1d4ed8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #18181b;
+    --ink: #fafafa;
+    --muted: #a1a1aa;
+    --track: #71717a;
+    --accent: #60a5fa;
+  }
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-track: var(--track);
+  --color-accent: var(--accent);
+}
+
+@utility switch {
+  @apply relative h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-track;
+  @apply before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-surface;
+  @apply before:transition-transform motion-reduce:before:transition-none;
+  @apply checked:bg-accent checked:before:translate-x-4;
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  @apply disabled:cursor-not-allowed disabled:opacity-50;
+}

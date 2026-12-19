@@ -1,8 +1,10 @@
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'wxt';
 
 export default defineConfig({
   manifest: {
     name: '[PROJECT_NAME_TBD]',
+    permissions: ['storage', 'activeTab'],
     browser_specific_settings: {
       gecko: {
         // Temporary: replace before the first Firefox release.
@@ -11,4 +13,7 @@ export default defineConfig({
       },
     },
   },
+  vite: () => ({
+    plugins: [tailwindcss()],
+  }),
 });
