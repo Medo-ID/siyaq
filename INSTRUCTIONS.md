@@ -35,6 +35,7 @@ Must work in **both Chrome and Firefox**, using local/on-device solutions wherev
 - **OpenRouter** (bring your own key, "BYOK"): better contextual interpretation and translation quality.
 - **Google Cloud Text-to-Speech Chirp 3 HD** (BYOK): better pronunciation.
 - **MyMemory**: optional online translation, with explicit consent.
+- **Passkey lock**: optional encryption of saved credentials, if testing proves it reliable (section 11).
 
 ### Later (DO NOT BUILD NOW)
 
@@ -106,30 +107,30 @@ Do not impose a universal character or byte limit. Use each provider's own:
 
 Never silently truncate text. If it exceeds the limit, explain why and ask for a shorter selection.
 
-### Core: Chrome built-in Translator API
+### Core: local model in both browsers (decided)
 
-The preferred local translation solution where available. It runs on-device, is free, and keeps text private.
+Use Bergamot, the WASM engine behind Firefox's own translations, with Mozilla's `en-ar` model. It is the baseline in **both** Chrome and Firefox, for words, sentences, and contextual meaning. It needs no key or online service.
+
+- Contextual meaning: mark the selected word with an inline tag, translate the whole sentence in HTML mode, and read the Arabic text inside the returned tag.
+- Run it in a worker owned by an offscreen document in Chrome and by the background page in Firefox. Release its memory when idle.
+- Bundle the engine and model with the extension. Pin their versions and verify their checksums. Keep MPL-2.0 notices.
+- Prototype results (December 2026, Chrome 159 and Firefox 162): about 1 s to load, 15-23 ms per short sentence, about 194 MB of memory, about 27 MB zipped.
+- Prototype accuracy on 32 deliberately ambiguous words: 22 right, 5 partly right, 5 wrong. Idioms are weak, and some errors cannot be detected automatically. Always show the full sentence translation beside the contextual meaning.
+- If the marked result is empty or split, follow the honest labeling rule.
+
+**Required testing before it is considered done:**
+
+- A versioned set of English sentences covering ambiguous words, idioms, phrasal verbs, names, punctuation, and long sentences, with expected Arabic reviewed by me.
+- Automated tests for marking, escaping, extraction, and empty or split results.
+- Runs in real Chrome and Firefox, including load time, memory release, very long selections, and repeated use.
+
+### Possible improvement: Chrome built-in Translator API
+
+Never depend on it. In testing it was present in Chrome 159 but missing in Brave 1.101 (Chromium 159), which I use. Use it for full sentences only if testing shows it beats the local model.
 
 - Feature-detect the global `Translator` and check `Translator.availability({ sourceLanguage: 'en', targetLanguage: 'ar' })`. Never use the deprecated `window.ai.translator`.
 - If a model download is needed, call `Translator.create()` from a user gesture and show progress.
-- Documented: desktop Chrome 138+ and Edge 148+; not available in Firefox or in Web Workers; download status is hidden per site.
-- Not documented: which extension contexts expose it. Test content scripts, extension pages, and an offscreen document before choosing the architecture.
-- It has no documented contextual-word or word-alignment feature, so it does not provide contextual meaning by itself.
-
-### Core: local baseline for Firefox and contextual meaning
-
-Firefox must have usable translation without OpenRouter, MyMemory, or any other key or online service.
-
-**Leading candidate (needs a prototype and my approval):** Bergamot, the WASM engine behind Firefox's own translations, with Mozilla's `en-ar` model.
-
-- Verified in December 2026: the `en-ar` v3.0 files total about 24 MB compressed (36 MB unpacked), and the engine is about 5 MB. Both are MPL-2.0.
-- Contextual approach: mark the selected word with an inline tag, translate the whole sentence in HTML mode, and read the Arabic text inside the returned tag. This gives the word as translated in its sentence.
-- Because Translator has no equivalent, evaluate the same approach for contextual meaning in Chrome, and as the fallback where Translator is missing.
-- The prototype must measure translation and contextual accuracy, speed, memory, package size, and extension CSP compatibility in both browsers. It must also cover licensing obligations and a maintained source for the engine.
-- Known risk: word alignment can be missing or misplaced, especially for idioms and attached Arabic particles. Detect these cases and follow the honest labeling rule.
-- Prefer bundling the engine and model. If a model must be downloaded, it is data only, never code: disclose it, show progress, and verify its integrity.
-
-Firefox's `browser.trial.ml` API is not suitable as the baseline: it is experimental and requires `about:config` changes outside Nightly.
+- It has no documented contextual-word feature, so never use it for contextual meaning.
 
 ### Optional: OpenRouter BYOK
 
@@ -195,6 +196,7 @@ The settings interface supports:
 - OpenRouter configuration.
 - MyMemory opt-in.
 - Chirp 3 configuration.
+- Optional passkey lock.
 - Normal speech rate.
 
 Rules:
@@ -227,7 +229,7 @@ Rules:
   - `entrypoints/content/`: selection detection, Shadow DOM UI, and media volume control.
   - `entrypoints/background.ts`: online provider calls, message handling, and coordination of audio lowering.
   - `entrypoints/popup/`: settings UI.
-  - Add an offscreen document (a hidden extension page) only if the translation investigation requires it and I approve.
+  - An offscreen document (a hidden extension page) in Chrome only, to run the local model. I approved its `offscreen` permission.
 - Shared code goes in `utils/`: providers, message types, settings schema.
 - Use typed messages between contexts (a discriminated union) and validate the shape of every incoming message.
 - Use WXT's `browser` namespace, not `chrome.*` directly. Where a Chrome-only API has no equivalent, feature-detect it.
@@ -243,13 +245,15 @@ Rules:
   - No `tabs`, `history`, `cookies`, or `webRequest` permission unless I approve it.
 - **Network**: user text may only be sent to a provider the user has explicitly enabled and consented to. Make these calls from the background context, never from content scripts.
 - **Credentials** (the user's own API keys):
-  - The user adds a key once. It stays saved until they delete it or remove the extension. Never ask for it again each session, and do not add a password.
+  - The user adds a key once. It stays saved until they delete it or remove the extension. Never ask for it again each session, and do not add a password or authenticator-app codes.
   - Store them in `storage.local`, separate from other settings. Only the background and the settings page may access them.
   - Restrict `storage.local` to trusted extension contexts with `setAccessLevel` where supported. Content scripts get the settings they need through messages, never keys.
   - Never log keys, put them in URLs, or send them anywhere except their own provider over HTTPS.
   - Mask saved keys in the settings UI, and let users delete them at any time.
   - Recommend a dedicated key with a spending limit, and explain how to revoke it.
-  - Be honest in the UI and `PRIVACY.md`: websites cannot read the key, but someone with access to the user's computer or browser profile might. Do not claim the key is encrypted.
+  - Be honest in the UI and `PRIVACY.md`: websites cannot read the key, but someone with access to the user's computer or browser profile might. Do not claim the key is encrypted unless the passkey lock is on.
+  - **Optional passkey lock:** off by default. A fingerprint, face, or device PIN unlocks an encryption key (WebAuthn PRF) for the saved credentials, about once per browser session. No server. The core experience never needs it.
+  - Ship the lock only if tests pass in real Chrome and Firefox, covering unsupported devices, cancelled prompts, a lost passkey (recover by deleting and re-adding the key), and turning it off. If it is unreliable, report back instead of shipping it.
 - **Untrusted input**: treat selected text, page content, and every provider response as untrusted. Validate responses before use.
 - Never use `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `eval` with page or API data. Build DOM nodes and use `textContent`. If a translation engine uses HTML mode, escape the input and parse the output as text, never insert it.
 - No remote executable code, CDN scripts, or remote fonts. No embedded developer keys.
@@ -259,6 +263,7 @@ Rules:
 
 ## 12. Cross-browser requirements
 
+- Manual checks on Chromium include Brave, my main browser.
 - Core features and optional integrations must work in both **Chrome** (`pnpm dev`) and **Firefox** (`pnpm dev:firefox`).
 - Manifest V3 for Chromium. For Firefox, use WXT's default target (currently Manifest V2).
 - Feature-detect everything. Never sniff the user agent.
@@ -293,10 +298,11 @@ Rules:
 6. Core pronunciation, Slow, and lowering browser audio.
 7. Optional translation providers: OpenRouter and MyMemory, with consent.
 8. Optional speech provider: Chirp 3 HD.
-9. Accessibility, theming, and RTL polish.
-10. README, PRIVACY.md, CONTRIBUTING.md, and release checks.
+9. Optional passkey lock for saved credentials: test feasibility first, then implement.
+10. Accessibility, theming, and RTL polish.
+11. README, PRIVACY.md, CONTRIBUTING.md, and release checks.
 
-Write tests within each milestone, not at the end. The MLP is complete only when all ten are done.
+Write tests within each milestone, not at the end. The MLP is complete only when all eleven are done.
 
 ### WXT documentation (`wxt-docs` skill)
 
@@ -313,8 +319,8 @@ Write tests within each milestone, not at the end. The MLP is complete only when
 
 Resolve each one before implementing the affected feature. Remove it from this list once decided.
 
-1. **Local baseline:** is Bergamot `en-ar` accurate, fast, and small enough in both browsers, and is contextual word extraction reliable enough?
-2. **Translator API:** which extension contexts can use it?
+1. **Chrome Translator:** is it better than the local model for full sentences?
+2. **Passkey lock:** does WebAuthn PRF work reliably from an extension in both browsers and on common systems?
 3. **OpenRouter:** does its sign-in flow work from an extension in both browsers, which model gives the best Arabic, and do free models work without buying credits? Its terms and its limits page disagree on the last point.
 4. **Chirp 3 authentication:** does the API accept a user's API key? If not, which user-owned credential flow is safe and practical in both browsers?
 5. **Lowering browser audio:** can it work without extra permissions?
