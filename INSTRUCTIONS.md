@@ -157,8 +157,8 @@ Replaces Gemini, whose API terms say it is "not for consumer use".
 ### Core: Web Speech API
 
 - Use `speechSynthesis` and `SpeechSynthesisUtterance`.
-- Use local (`localService`) `en-*` voices. Handle `voiceschanged`, because voices load asynchronously.
-- Non-local voices may send text to a remote service, so use them only with explicit consent.
+- Use local (`localService`) `en-*` voices, preferring US English (`en-US`) for now. Other accents can come later. Handle `voiceschanged`, because voices load asynchronously.
+- Non-local voices may send text to a remote service, so use them only after the user turns on an "Allow online voices" setting (off by default). If only online voices exist, the message points to that setting.
 - Play/stop toggle. Cancel any current speech before starting another utterance.
 - If no usable English voice exists, show a short, friendly message.
 - **Slow** uses a fixed `0.6x` rate, independent of the normal speech-rate setting.
@@ -172,8 +172,9 @@ Part of the MLP. Do not postpone it.
 - Handle media elements that appear during playback.
 - Apply this to every accessible tab, including sites where the user disabled the extension. On those sites only the volume changes; no extension UI appears.
 - Never lower our own pronunciation.
-- Best effort. Document the limits: browser-restricted pages, inaccessible tabs and frames, Web Audio API sources, and media not attached to the page.
-- Investigate the minimum permissions in each browser. Explain any new permission and get my approval first.
+- Cover embedded frames (e.g. an embedded YouTube video) with a separate, media-only content script that runs in all frames and shows no UI.
+- Best effort. Document the limits: browser-restricted pages, inaccessible tabs and frames, Web Audio API sources, media not attached to the page, and tabs that were already open when the extension was installed or updated, until they are reloaded.
+- No extra permissions (decided). Explain any new permission and get my approval first.
 
 ### Optional: Chirp 3 HD BYOK
 
@@ -319,8 +320,7 @@ Write tests within each milestone, not at the end. The MLP is complete only when
 
 Resolve each one before implementing the affected feature. Remove it from this list once decided.
 
-1. **Chrome Translator:** is it better than the local model for full sentences?
+1. **Chrome Translator:** is it better than the local model for full sentences? Decided rule: use it for full sentences only when it is available and testing shows it is better.
 2. **Passkey lock:** does WebAuthn PRF work reliably from an extension in both browsers and on common systems?
-3. **OpenRouter:** does its sign-in flow work from an extension in both browsers, which model gives the best Arabic, and do free models work without buying credits? Its terms and its limits page disagree on the last point.
+3. **OpenRouter:** does its sign-in flow work from an extension in both browsers? Which model gives the best Arabic? First candidate: Google's Gemma models (verify the exact model ID on OpenRouter). Free models worked for me without buying credits, but the daily limit is strict. Check whether free models require allowing the host to log or train on text.
 4. **Chirp 3 authentication:** does the API accept a user's API key? If not, which user-owned credential flow is safe and practical in both browsers?
-5. **Lowering browser audio:** can it work without extra permissions?
