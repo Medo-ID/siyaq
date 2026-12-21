@@ -15,6 +15,8 @@ const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const ICON_PATHS = {
   translate: ['M3 5h10', 'M8 3v2', 'M11 5c-1 4-4 7-8 9', 'M5 8c1 3 4 5 7 6', 'M12 21l4.5-10L21 21', 'M13.5 18h6'],
   pronounce: ['M4 9v6h4l5 4V5L8 9z', 'M16 9a4 4 0 0 1 0 6', 'M18.5 6.5a8 8 0 0 1 0 11'],
+  stop: ['M7 7h10v10H7z'],
+  slow: ['M4 18a8 8 0 0 1 16 0', 'M12 18L8 12'],
   copy: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
 };
@@ -32,14 +34,20 @@ function createIcon(paths: string[]): SVGSVGElement {
   return svg;
 }
 
-export function createIconButton(label: string, icon: keyof typeof ICON_PATHS): HTMLButtonElement {
+export type IconName = keyof typeof ICON_PATHS;
+
+export function createIconButton(label: string, icon: IconName): HTMLButtonElement {
   const button = el(
     'button',
     'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-accent',
-    createIcon(ICON_PATHS[icon]),
   );
   button.type = 'button';
+  setIconButton(button, label, icon);
+  return button;
+}
+
+export function setIconButton(button: HTMLButtonElement, label: string, icon: IconName) {
+  button.replaceChildren(createIcon(ICON_PATHS[icon]));
   button.title = label;
   button.ariaLabel = label;
-  return button;
 }

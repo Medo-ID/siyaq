@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { disabledSites, globalEnabled, isActiveOn, isSiteEnabled, setSiteEnabled } from './settings';
+import { disabledSites, getSpeechSettings, globalEnabled, isActiveOn, isSiteEnabled, setSiteEnabled, speechRate } from './settings';
 
 describe('settings', () => {
   beforeEach(() => {
@@ -36,5 +36,22 @@ describe('settings', () => {
     await globalEnabled.setValue(false);
     expect(await fakeBrowser.storage.local.get()).toEqual({ globalEnabled: false });
     expect(await fakeBrowser.storage.sync.get()).toEqual({});
+  });
+});
+
+describe('speech settings', () => {
+  beforeEach(() => {
+    fakeBrowser.reset();
+  });
+
+  it('defaults to normal speed and on-device voices only', async () => {
+    expect(await getSpeechSettings()).toEqual({ rate: 1, allowOnlineVoices: false });
+  });
+
+  it('keeps a stored rate within the allowed range', async () => {
+    await speechRate.setValue(5);
+    expect((await getSpeechSettings()).rate).toBe(2);
+    await speechRate.setValue(Number.NaN);
+    expect((await getSpeechSettings()).rate).toBe(1);
   });
 });

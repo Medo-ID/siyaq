@@ -1,16 +1,20 @@
+import type { SpeechSession } from '@/utils/speech/session';
 import type { TranslationRequest, TranslationResult } from '@/utils/translation/translate-selection';
 import { createIconButton, el } from './dom';
+import { createSpeechControls } from './speech-controls';
 
 const ERROR_MESSAGES = {
   'too-long': 'This selection is too long to translate on your device. Try a shorter one.',
   failed: 'The translation did not work. Please try again.',
 };
 
-export function createCard(request: TranslationRequest, onClose: () => void) {
+export function createCard(request: TranslationRequest, speech: SpeechSession, onClose: () => void) {
   const close = createIconButton('Close', 'close');
   close.addEventListener('click', onClose);
+  const english = request.kind === 'word' ? request.word : request.text;
+  const { buttons, message } = createSpeechControls(speech, english, { label: 'Listen', withSlow: true });
 
-  const actions = el('div', 'flex shrink-0', close);
+  const actions = el('div', 'flex shrink-0', ...buttons, close);
   const result = el('div', 'flex flex-col gap-3', el('p', 'text-muted', 'Translating…'));
   result.ariaLive = 'polite';
 
@@ -18,6 +22,7 @@ export function createCard(request: TranslationRequest, onClose: () => void) {
     'div',
     'acrylic fixed z-[2147483647] flex max-h-96 w-80 max-w-[calc(100vw-16px)] flex-col gap-3 overflow-y-auto rounded-lg p-4 font-sans text-sm text-ink',
     el('div', 'flex items-start justify-between gap-2', createOriginal(request), actions),
+    message,
     result,
   );
   card.role = 'dialog';
@@ -32,7 +37,7 @@ export function createCard(request: TranslationRequest, onClose: () => void) {
         return;
       }
       result.replaceChildren(...createResult(translation));
-      actions.prepend(createCopyButton(getMainText(translation)));
+      close.before(createCopyButton(getMainText(translation)));
     },
   };
 }

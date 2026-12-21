@@ -7,6 +7,9 @@ import {
 } from '#imports';
 import { sendMessage } from '@/utils/messages';
 import { getSelectionEnd, placeNearSelection } from '@/utils/position';
+import { DEFAULT_SPEECH_SETTINGS } from '@/utils/speech/provider';
+import { createSpeechSession } from '@/utils/speech/session';
+import { createWebSpeechProvider } from '@/utils/speech/web-speech';
 import { getReadableSelection, isSingleWord, type ReadableSelection } from '@/utils/selection';
 import { findSentence, readSurroundingText } from '@/utils/sentence';
 import type { TranslationRequest, TranslationResult } from '@/utils/translation/translate-selection';
@@ -30,6 +33,8 @@ export default defineContentScript({
     let timer: number | undefined;
 
     const isOurs = (event: Event) => event.target === ui?.shadowHost;
+    const speech = createSpeech();
+    ctx.onInvalidated(speech.stop);
 
     function hide() {
       latestUpdate++;
@@ -54,13 +59,16 @@ export default defineContentScript({
       ui ??= await createUi(ctx);
       const selection = getReadableSelection(document);
       if (thisUpdate !== latestUpdate || !selection) return;
-      show(createToolbar((event) => openCard(selection, event)), selection.range);
+      show(createToolbar(selection.text, speech, (event) => openCard(selection, event)), selection.range);
     }
 
     async function openCard(selection: ReadableSelection, event: MouseEvent) {
       const range = selection.range.cloneRange();
       const request = createRequest(selection);
-      const card = createCard(request, hide);
+      const card = createCard(request, speech, () => {
+        speech.stop();
+        hide();
+      });
       const thisUpdate = ++latestUpdate;
       cardRange = range;
       cardTextTop = getSelectionEnd(range).top;
@@ -98,7 +106,9 @@ export default defineContentScript({
       window,
       'keydown',
       (event) => {
-        if (event.key === 'Escape') hide();
+        if (event.key !== 'Escape') return;
+        speech.stop();
+        hide();
       },
       options,
     );
@@ -137,6 +147,15 @@ function createUi(ctx: ContentScriptContext) {
       // Clicking our UI must not clear the page's selection.
       container.onmousedown = (event) => event.preventDefault();
     },
+  });
+}
+
+function createSpeech() {
+  const ignore = () => {};
+  return createSpeechSession(createWebSpeechProvider(window.speechSynthesis), {
+    getSettings: () => sendMessage('speechSettings').catch(() => DEFAULT_SPEECH_SETTINGS),
+    notifySpeaking: () => void sendMessage('speaking').catch(ignore),
+    notifyEnded: () => void sendMessage('speechEnded').catch(ignore),
   });
 }
 

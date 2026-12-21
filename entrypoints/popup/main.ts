@@ -1,10 +1,13 @@
 import { browser } from '#imports';
-import { globalEnabled, isSiteEnabled, setSiteEnabled } from '@/utils/settings';
+import { allowOnlineVoices, getSpeechSettings, globalEnabled, isSiteEnabled, setSiteEnabled, speechRate } from '@/utils/settings';
 import { getSiteHostname } from '@/utils/sites';
 
 const globalToggle = document.querySelector<HTMLInputElement>('#global-toggle')!;
 const siteToggle = document.querySelector<HTMLInputElement>('#site-toggle')!;
 const siteStatus = document.querySelector<HTMLElement>('#site-status')!;
+const rateInput = document.querySelector<HTMLInputElement>('#rate-input')!;
+const rateValue = document.querySelector<HTMLOutputElement>('#rate-value')!;
+const onlineVoicesToggle = document.querySelector<HTMLInputElement>('#online-voices-toggle')!;
 
 const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
 const hostname = getSiteHostname(tab?.url);
@@ -26,4 +29,21 @@ globalToggle.addEventListener('change', async () => {
 
 siteToggle.addEventListener('change', async () => {
   if (hostname) await setSiteEnabled(hostname, siteToggle.checked);
+});
+
+const showRate = () => (rateValue.value = `${Number(rateInput.value).toFixed(1)}×`);
+const speech = await getSpeechSettings();
+rateInput.value = String(speech.rate);
+rateInput.disabled = false;
+showRate();
+onlineVoicesToggle.checked = speech.allowOnlineVoices;
+onlineVoicesToggle.disabled = false;
+
+rateInput.addEventListener('input', showRate);
+rateInput.addEventListener('change', async () => {
+  await speechRate.setValue(Number(rateInput.value));
+});
+
+onlineVoicesToggle.addEventListener('change', async () => {
+  await allowOnlineVoices.setValue(onlineVoicesToggle.checked);
 });
