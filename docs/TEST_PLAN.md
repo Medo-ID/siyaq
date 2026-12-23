@@ -1,0 +1,81 @@
+# Manual test plan
+
+One end-to-end pass, done after all milestones. Each finished milestone adds its section here.
+Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]` for pass, or write what happened.
+
+## Setup
+
+1. Run `pnpm install`, `pnpm build`, and `pnpm build:firefox`.
+2. Chrome and Brave: open `chrome://extensions`, turn on Developer mode, click "Load unpacked", and choose `.output/chrome-mv3`.
+3. Firefox: open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on", and choose `.output/firefox-mv2/manifest.json`.
+4. Reload every tab that was already open.
+5. Open a long English article (e.g. Wikipedia) and, in a second tab, a playing YouTube video.
+
+## Milestone 1: loads
+
+- [ ] 1.1 The extension loads with no error on the browser's extensions page.
+
+## Milestone 3: settings and popup
+
+- [ ] 3.1 On first install, both toggles are on, speech rate is 1.0×, and online voices are off.
+- [ ] 3.2 Turn off "Enabled on this site". Selecting text there shows no icons; another site still shows them.
+- [ ] 3.3 Turn off "Enabled everywhere". No site shows icons, and the site toggle is disabled.
+- [ ] 3.4 Turn both on again. Icons return on the next selection, without a page reload.
+- [ ] 3.5 Open the popup on the browser's extensions page. It says "Not available on this page".
+- [ ] 3.6 Change every setting, restart the browser, and check they were kept. (A temporary Firefox add-on is removed on restart, so skip this there.)
+
+## Milestone 4: selection and icons
+
+- [ ] 4.1 Select a word, then a sentence. Two icons appear near the end of the selection; nothing is translated or spoken.
+- [ ] 4.2 Icons disappear on scroll, on Escape, and on a click elsewhere.
+- [ ] 4.3 With icons visible, Ctrl+C still copies the selected page text.
+- [ ] 4.4 Select text in a search box, a textarea, and a rich editor (e.g. an email draft). No icons appear.
+- [ ] 4.5 Select only numbers, or only Arabic text. No icons appear.
+- [ ] 4.6 Select text at the right and bottom edges of the window. The icons stay fully visible.
+- [ ] 4.7 Reach the icons with Tab and activate one with Enter. The focus ring is visible.
+
+## Milestone 5: translation and card
+
+- [ ] 5.1 Turn off the network, select one word, and click Translate. A translation still appears.
+- [ ] 5.2 Word card: the original sentence with the word in bold, then "In this sentence", "Literal meaning", and "Full sentence".
+- [ ] 5.3 Try "bank" in "We sat on the bank of the river." The contextual meaning is about a river, not money. If it is wrong, note it: some errors are expected from the local model.
+- [ ] 5.4 Sentence card: only the original text and its Arabic translation.
+- [ ] 5.5 Arabic reads right to left, with punctuation on the correct side.
+- [ ] 5.6 Copy shows "Copied", and pasting gives the main Arabic text.
+- [ ] 5.7 An open card moves with its text on scroll. Close, Escape, and a click outside each close it.
+- [ ] 5.8 Select more than 5,000 characters. The card asks for a shorter selection and shows no partial translation.
+- [ ] 5.9 Translate about 20 different selections in a row. It stays fast and never gets stuck.
+- [ ] 5.10 Note the extension's memory in the browser's task manager, wait two minutes, and check that it dropped by about 200 MB.
+- [ ] 5.11 Test a site with a strict security policy (e.g. github.com). The card works and looks right.
+- [ ] 5.12 Check the card in both light and dark mode.
+
+## Milestone 6: pronunciation and audio
+
+- [ ] 6.1 Click Pronounce on a word. It is spoken in English, and the icon changes to Stop.
+- [ ] 6.2 Click Stop. Speech ends at once.
+- [ ] 6.3 In the card, Listen works, and Slow is clearly slower.
+- [ ] 6.4 Set the speech rate to 1.5×. Listen is faster; Slow is unchanged.
+- [ ] 6.5 Play a video in another tab and pronounce a long sentence. The video gets quieter (not silent), then returns to its volume.
+- [ ] 6.6 Repeat 6.5 with a video in the same tab, and with an embedded YouTube video.
+- [ ] 6.7 Start the video while speech is already playing. It is lowered too.
+- [ ] 6.8 Stop speech midway. The volume returns.
+- [ ] 6.9 Close the reading tab midway. The other tab's volume returns within about 5 seconds.
+- [ ] 6.10 Change the video's volume during speech. Your new volume is kept.
+- [ ] 6.11 Disable the extension on the video's site. Its audio is still lowered, but no icons appear there.
+- [ ] 6.12 If the device has only online voices, the message points to "Allow online voices", and turning it on makes speech work.
+
+## Milestone 10: look and accessibility
+
+- [ ] 10.1 The Siyaq icon shows in the browser toolbar and on the extensions page, and is clear at small size.
+- [ ] 10.2 Look at the icons, card, and popup in light and dark mode. All text is easy to read, including over a photo or a page with the opposite theme.
+- [ ] 10.3 Keyboard only: select text with Shift+arrows (turn on caret browsing with F7), press Tab, then Enter. Focus goes straight to our icons, then to the card. Escape closes it.
+- [ ] 10.4 With no icons showing, Tab moves through the page's links as usual.
+- [ ] 10.5 Turn on "reduce motion" in the system settings. The card appears without movement.
+- [ ] 10.6 Translate a long paragraph. The Arabic is visible without scrolling, the original text scrolls in its own small area, and the buttons stay at the top.
+- [ ] 10.7 Zoom the page to 200%. The card still fits and is usable.
+
+## Milestone 11: docs and release
+
+- [ ] 11.1 Follow the README's install steps exactly, on a fresh copy. They work with no extra step.
+- [ ] 11.2 Read PRIVACY.md. Every statement matches what you saw.
+- [ ] 11.3 Run `pnpm zip` and `pnpm zip:firefox`. Both succeed.

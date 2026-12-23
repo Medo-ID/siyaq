@@ -1,6 +1,6 @@
-# Project Instructions - [PROJECT_NAME_TBD]
+# Project Instructions - Siyaq
 
-`[PROJECT_NAME_TBD]` is a temporary placeholder. Do not choose a name until I decide.
+Siyaq (سياق) means "context".
 
 ## 1. Why this exists
 
@@ -13,7 +13,8 @@
 
 **The product must be fully useful without API keys, AI provider setup, subscriptions, accounts, or paid services.** AI and API keys make the product better. They never unlock its basic functionality.
 
-- Both layers below ship in the MLP (Minimum Lovable Product), the initial release.
+- Order (decided December 2026): finish, test, and release Layer 1 first. That is the MLP (Minimum Lovable Product). AI enhancements follow, and are part of the final product.
+- Start the enhancements with free and easy solutions: OpenRouter's free models with a pasted key, and no new permission. The rest of Layer 2 is decided later.
 - Do not make the core experience worse to push users toward API keys, and do not add artificial feature restrictions.
 - Never add a mandatory API key or paid service to compensate for a missing browser API.
 - Do not promise that third-party services are free, unlimited, or always available. Be transparent about browser restrictions, model downloads, quotas, and service limits.
@@ -30,7 +31,7 @@ Must work in **both Chrome and Firefox**, using local/on-device solutions wherev
 - Lowering accessible audio in all tabs, including the one being read, during pronunciation, then restoring it.
 - Settings and per-site controls.
 
-### Layer 2: Optional enhancements (in the MLP, off until the user enables them)
+### Layer 2: Optional enhancements (after the MLP, off until the user enables them)
 
 - **OpenRouter** (bring your own key, "BYOK"): better contextual interpretation and translation quality.
 - **Google Cloud Text-to-Speech Chirp 3 HD** (BYOK): better pronunciation.
@@ -136,9 +137,9 @@ Never depend on it. In testing it was present in Chrome 159 but missing in Brave
 
 Replaces Gemini, whose API terms say it is "not for consumer use".
 
-- Must be available in the MLP. Used for contextual interpretation and better translation quality.
+- First enhancement after the MLP. Used for contextual interpretation and better translation quality.
 - The user connects their own OpenRouter account. No shared or embedded developer key.
-- Prefer OpenRouter's documented sign-in flow (OAuth PKCE), which creates a separate key for this app with an optional spending limit. Verify that it works from an extension in both browsers; otherwise let the user paste a key.
+- Start with a pasted key. OpenRouter's sign-in flow (OAuth PKCE) may come later; it needs the `identity` permission and is not documented for extensions.
 - Opt-in. Before enabling, disclose that the selected text and its sentence are sent to OpenRouter and to the company hosting the chosen model, and that some models may store or train on them.
 - Prefer models and routing settings that do not allow training on user text. Choose the default model by testing Arabic quality.
 - Explain quotas, billing, and the 18+ requirement. Documented in December 2026: free models allow 50 requests/day for users who have bought fewer than 10 credits. Re-check before implementation.
@@ -178,7 +179,7 @@ Part of the MLP. Do not postpone it.
 
 ### Optional: Chirp 3 HD BYOK
 
-- Must be available in the MLP as a selectable speech provider.
+- After the MLP, as a selectable speech provider. It needs billing, so it is not a priority.
 - The user supplies their own Google Cloud credentials. Never embed shared credentials.
 - These are separate from OpenRouter credentials. Never mix the two.
 - Verify which authentication the current API supports before designing the UI. Google's Text-to-Speech docs describe Application Default Credentials/OAuth and do not confirm API keys.
@@ -291,6 +292,8 @@ Rules:
 
 ### Milestones
 
+Current order: 1-6, then 10 and 11, then the manual test pass and first release. Milestones 7-9 come after that.
+
 1. Scaffold WXT (vanilla TS) and confirm it builds and loads in both browsers.
 2. Investigate core translation: prototype Translator contexts and the local baseline, including contextual meaning. Report back, and get my decision.
 3. Settings storage plus a minimal popup (global and per-site enable/disable).
@@ -303,7 +306,9 @@ Rules:
 10. Accessibility, theming, and RTL polish.
 11. README, PRIVACY.md, CONTRIBUTING.md, and release checks.
 
-Write tests within each milestone, not at the end. The MLP is complete only when all eleven are done.
+Write tests within each milestone, not at the end. The MLP is complete when 1-6, 10, and 11 are done and the manual pass in `docs/TEST_PLAN.md` succeeds.
+
+Manual browser testing happens in one pass at the end. Each finished milestone adds its steps to `docs/TEST_PLAN.md`.
 
 ### WXT documentation (`wxt-docs` skill)
 

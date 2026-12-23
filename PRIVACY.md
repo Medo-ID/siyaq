@@ -1,0 +1,23 @@
+# Privacy
+
+Siyaq has no account, server, analytics, or tracking.
+
+## What stays on your device
+
+- **Selected text.** When you click Translate, the selected text is translated by an engine bundled with the extension. For a single word, the sentence around it is used too. No download is needed after installation.
+- **Recent translations.** Up to 100 are kept in memory to avoid repeating work. They are never written to disk.
+- **Settings.** Your on/off choices, the list of sites you turned off, the speech rate, and the online voices choice are saved in the browser's local extension storage. They are not synchronized. Removing the extension deletes them.
+
+Siyaq ignores text in input fields and editors.
+
+## What can leave your device
+
+Only one thing, and it is off by default: **online voices**.
+
+Siyaq normally speaks with voices installed on your device. If you turn on "Allow online voices" and no suitable device voice exists, your browser may send the text you pronounce to the company that provides that voice. That company's privacy terms apply. Turn the setting off to stop this.
+
+## Access to websites
+
+Siyaq runs on every site so it can notice a selection and lower audio while it speaks. It does not record the pages you visit. The only site names it saves are the ones you turn off.
+
+Nothing else is collected.
