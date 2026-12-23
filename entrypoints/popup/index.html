@@ -3,12 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>[PROJECT_NAME_TBD]</title>
+    <title>Siyaq</title>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body class="w-72 bg-surface p-4 text-sm text-ink">
     <main class="flex flex-col gap-4">
-      <h1 class="font-semibold">[PROJECT_NAME_TBD]</h1>
+      <header class="flex items-center gap-2.5">
+        <img src="/icon/48.png" alt="" class="size-7" />
+        <h1 class="text-base font-semibold">Siyaq</h1>
+      </header>
       <label class="flex items-center justify-between gap-4">
         <span>Enabled everywhere</span>
         <input id="global-toggle" type="checkbox" role="switch" class="switch" disabled />
@@ -20,6 +23,7 @@
         </span>
         <input id="site-toggle" type="checkbox" role="switch" class="switch" aria-describedby="site-status" disabled />
       </label>
+      <hr class="border-line" />
       <label class="flex flex-col gap-1">
         <span class="flex justify-between gap-4">
           Speech rate

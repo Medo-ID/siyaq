@@ -14,16 +14,16 @@ export function createCard(request: TranslationRequest, speech: SpeechSession, o
   const english = request.kind === 'word' ? request.word : request.text;
   const { buttons, message } = createSpeechControls(speech, english, { label: 'Listen', withSlow: true });
 
-  const actions = el('div', 'flex shrink-0', ...buttons, close);
-  const result = el('div', 'flex flex-col gap-3', el('p', 'text-muted', 'Translating…'));
+  const copySlot = el('div', 'flex flex-1 items-center');
+  const actions = el('div', 'flex shrink-0 gap-0.5 p-1.5', ...buttons, copySlot, close);
+  const result = el('div', 'flex flex-col gap-3', createLoading());
   result.ariaLive = 'polite';
 
   const card = el(
     'div',
-    'acrylic fixed z-[2147483647] flex max-h-96 w-80 max-w-[calc(100vw-16px)] flex-col gap-3 overflow-y-auto rounded-lg p-4 font-sans text-sm text-ink',
-    el('div', 'flex items-start justify-between gap-2', createOriginal(request), actions),
-    message,
-    result,
+    'acrylic appear fixed z-[2147483647] flex max-h-96 w-80 max-w-[calc(100vw-16px)] flex-col rounded-xl font-sans text-sm text-ink',
+    actions,
+    el('div', 'flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-4', message, createOriginal(request), result),
   );
   card.role = 'dialog';
   card.ariaLabel = 'Translation';
@@ -37,17 +37,28 @@ export function createCard(request: TranslationRequest, speech: SpeechSession, o
         return;
       }
       result.replaceChildren(...createResult(translation));
-      close.before(createCopyButton(getMainText(translation)));
+      copySlot.replaceChildren(createCopyButton(getMainText(translation)));
     },
   };
 }
 
 export type Card = ReturnType<typeof createCard>;
 
+function createLoading(): HTMLElement {
+  const bar = 'h-4 rounded bg-hover motion-safe:animate-pulse';
+  return el(
+    'div',
+    'flex flex-col items-end gap-2',
+    el('span', 'sr-only', 'Translating…'),
+    el('div', `${bar} w-2/5`),
+    el('div', `${bar} w-4/5`),
+  );
+}
+
 function createOriginal(request: TranslationRequest): HTMLElement {
   const original =
     request.kind === 'phrase'
-      ? el('p', 'text-muted whitespace-pre-line', request.text)
+      ? el('p', 'max-h-20 shrink-0 overflow-y-auto text-muted whitespace-pre-line', request.text)
       : el('p', 'text-muted', request.before, el('strong', 'text-ink', request.word), request.after);
   original.lang = 'en';
   original.dir = 'ltr';
@@ -72,7 +83,7 @@ function createResult(translation: Translated): HTMLElement[] {
 }
 
 function createSection(label: string, content: HTMLElement): HTMLElement {
-  return el('section', '', el('h2', 'text-xs text-muted', label), content);
+  return el('section', '', el('h2', 'mb-0.5 text-xs text-muted', label), content);
 }
 
 function createArabic(text: string, className: string): HTMLElement {

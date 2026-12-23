@@ -9,7 +9,7 @@ export function createToolbar(text: string, speech: SpeechSession, onTranslate: 
 
   const toolbar = el(
     'div',
-    'acrylic fixed z-[2147483647] flex max-w-64 flex-wrap gap-1 rounded-lg p-1 font-sans text-ink',
+    'acrylic appear fixed z-[2147483647] flex max-w-64 flex-wrap gap-0.5 rounded-xl p-1 font-sans text-ink',
     translate,
     ...buttons,
     message,

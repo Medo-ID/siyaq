@@ -25,7 +25,7 @@ function createIcon(paths: string[]): SVGSVGElement {
   const svg = document.createElementNS(SVG_NAMESPACE, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', 'size-5 fill-none stroke-current stroke-2');
+  svg.setAttribute('class', 'size-4.5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]');
   for (const d of paths) {
     const path = document.createElementNS(SVG_NAMESPACE, 'path');
     path.setAttribute('d', d);
@@ -39,7 +39,7 @@ export type IconName = keyof typeof ICON_PATHS;
 export function createIconButton(label: string, icon: IconName): HTMLButtonElement {
   const button = el(
     'button',
-    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-accent',
+    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink hover:bg-hover hover:text-accent focus-visible:outline-2 focus-visible:outline-accent',
   );
   button.type = 'button';
   setIconButton(button, label, icon);

@@ -6,6 +6,8 @@
   --muted: #52525b;
   --track: #71717a;
   --accent: #1d4ed8;
+  --line: rgb(0 0 0 / 0.12);
+  --hover: rgb(0 0 0 / 0.07);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -14,6 +16,8 @@
     --ink: #fafafa;
     --muted: #a1a1aa;
     --accent: #60a5fa;
+    --line: rgb(255 255 255 / 0.16);
+    --hover: rgb(255 255 255 / 0.1);
   }
 }
 
@@ -23,6 +27,8 @@
   --color-muted: var(--muted);
   --color-track: var(--track);
   --color-accent: var(--accent);
+  --color-line: var(--line);
+  --color-hover: var(--hover);
 }
 
 @theme {

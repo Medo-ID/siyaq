@@ -112,6 +112,20 @@ export default defineContentScript({
       },
       options,
     );
+    // Our UI is last in the page, so Tab would otherwise pass every link before reaching it.
+    ctx.addEventListener(
+      window,
+      'keydown',
+      (event) => {
+        if (event.key !== 'Tab' || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+        if (isOurs(event) || !ui?.shadowHost.isConnected) return;
+        const firstButton = ui.uiContainer.querySelector('button');
+        if (!firstButton) return;
+        event.preventDefault();
+        firstButton.focus();
+      },
+      { capture: true },
+    );
     ctx.addEventListener(
       window,
       'pointerdown',
