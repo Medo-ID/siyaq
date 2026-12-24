@@ -1,6 +1,7 @@
 import type { SpeechSession } from '@/utils/speech/session';
 import type { TranslationRequest, TranslationResult } from '@/utils/translation/translate-selection';
 import { createIconButton, el } from './dom';
+import { createScrollArea } from './scroll-area';
 import { createSpeechControls } from './speech-controls';
 
 const ERROR_MESSAGES = {
@@ -19,11 +20,15 @@ export function createCard(request: TranslationRequest, speech: SpeechSession, o
   const result = el('div', 'flex flex-col gap-3', createLoading());
   result.ariaLive = 'polite';
 
+  // A long selection scrolls on its own, so the Arabic below it is visible right away.
+  const isPhrase = request.kind === 'phrase';
+  const original = createOriginal(request);
   const card = el(
     'div',
     'acrylic appear fixed z-[2147483647] flex max-h-96 w-80 max-w-[calc(100vw-16px)] flex-col rounded-xl font-sans text-sm text-ink',
     actions,
-    el('div', 'flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-4', message, createOriginal(request), result),
+    ...(isPhrase ? [createScrollArea(original, 'mb-3 shrink-0')] : []),
+    createScrollArea(el('div', 'flex min-h-0 flex-col gap-3 px-4 pb-4', message, ...(isPhrase ? [] : [original]), result), 'min-h-0'),
   );
   card.role = 'dialog';
   card.ariaLabel = 'Translation';
@@ -58,7 +63,7 @@ function createLoading(): HTMLElement {
 function createOriginal(request: TranslationRequest): HTMLElement {
   const original =
     request.kind === 'phrase'
-      ? el('p', 'max-h-20 shrink-0 overflow-y-auto text-muted whitespace-pre-line', request.text)
+      ? el('p', 'max-h-20 px-4 text-muted whitespace-pre-line', request.text)
       : el('p', 'text-muted', request.before, el('strong', 'text-ink', request.word), request.after);
   original.lang = 'en';
   original.dir = 'ltr';

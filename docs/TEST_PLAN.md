@@ -71,7 +71,7 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 - [ ] 10.3 Keyboard only: select text with Shift+arrows (turn on caret browsing with F7), press Tab, then Enter. Focus goes straight to our icons, then to the card. Escape closes it.
 - [ ] 10.4 With no icons showing, Tab moves through the page's links as usual.
 - [ ] 10.5 Turn on "reduce motion" in the system settings. The card appears without movement.
-- [ ] 10.6 Translate a long paragraph. The Arabic is visible without scrolling, the original text scrolls in its own small area, and the buttons stay at the top.
+- [ ] 10.6 Translate a long paragraph. The Arabic is visible without scrolling, the original text scrolls in its own small area with a visible scrollbar that can be dragged, and the buttons stay at the top. The scrollbar looks the same in every browser.
 - [ ] 10.7 Zoom the page to 200%. The card still fits and is usable.
 
 ## Milestone 11: docs and release

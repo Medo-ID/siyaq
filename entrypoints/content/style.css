@@ -1,10 +1,27 @@
 @import '../../assets/theme.css';
 
+/* The tone limits how dark or bright the blurred page can get, which keeps text at 4.5:1 or more. */
+:root {
+  --tint: 50%;
+  --backdrop-tone: contrast(0.4) brightness(1.7);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tint: 40%;
+    --backdrop-tone: contrast(0.8) brightness(0.5);
+  }
+}
+
 @utility acrylic {
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(12px) saturate(1.5);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
   border: 1px solid var(--line);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+
+  @supports (backdrop-filter: blur(1px)) {
+    background: color-mix(in srgb, var(--surface) var(--tint), transparent);
+    backdrop-filter: blur(40px) saturate(1.6) var(--backdrop-tone);
+  }
 }
 
 @utility appear {

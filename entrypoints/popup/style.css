@@ -4,6 +4,21 @@
   color-scheme: light dark;
 }
 
+/* A popup can't see the page behind it, so this paints the soft light that the card gets from its blur. */
+:root {
+  --glow: #dce1ea;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glow: #484b51;
+  }
+}
+
+@utility soft-light {
+  background: radial-gradient(130% 90% at 25% 75%, var(--glow), transparent) var(--surface);
+}
+
 @utility switch {
   @apply relative h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-track;
   @apply before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-surface;
