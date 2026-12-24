@@ -1,5 +1,5 @@
 import type { SpeechError } from '@/utils/speech/provider';
-import type { SpeechListener, SpeechSession } from '@/utils/speech/session';
+import type { SpeechListener, SpeechSession, SpeechState } from '@/utils/speech/session';
 import { createIconButton, el, setIconButton } from './dom';
 
 const SPEECH_ERRORS: Record<SpeechError, string> = {
@@ -9,28 +9,36 @@ const SPEECH_ERRORS: Record<SpeechError, string> = {
   failed: 'Pronunciation did not work. Please try again.',
 };
 
-/** A Listen/Stop toggle, an optional Slow button, and a message shown when speech can't play. */
+/** A Listen/Pause/Resume toggle, an optional Slow button, and a message shown when speech can't play. */
 export function createSpeechControls(session: SpeechSession, text: string, { label, withSlow }: { label: string; withSlow: boolean }) {
   const listen = createIconButton(label, 'pronounce');
   const message = el('p', 'w-full px-1 pb-1 text-xs');
   message.role = 'status';
   message.hidden = true;
 
+  function showState(state: SpeechState) {
+    if (state === 'playing') setIconButton(listen, 'Pause', 'pause');
+    else if (state === 'paused') setIconButton(listen, 'Resume', 'resume');
+    else setIconButton(listen, label, 'pronounce');
+  }
+
   const listener: SpeechListener = (state, error) => {
-    setIconButton(listen, state === 'playing' ? 'Stop' : label, state === 'playing' ? 'stop' : 'pronounce');
+    showState(state);
     message.textContent = error ? SPEECH_ERRORS[error] : '';
     message.hidden = !error;
   };
 
+  showState(session.attach(text, listener));
+
   listen.addEventListener('click', () => {
-    if (session.isPlaying(listener)) session.stop();
-    else void session.play(text, false, listener);
+    if (session.getState(text) === 'playing') session.pause();
+    else void session.resume(text);
   });
 
   const buttons = [listen];
   if (withSlow) {
     const slow = createIconButton('Listen slowly', 'slow');
-    slow.addEventListener('click', () => void session.play(text, true, listener));
+    slow.addEventListener('click', () => void session.play(text, true));
     buttons.push(slow);
   }
   return { buttons, message };

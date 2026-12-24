@@ -7,6 +7,7 @@ class FakeUtterance {
   lang = '';
   rate = 1;
   onstart?: () => void;
+  onboundary?: (event: { name: string; charIndex: number }) => void;
   onend?: () => void;
   onerror?: (event: { error: string }) => void;
   constructor(public text: string) {}
@@ -24,7 +25,7 @@ function createFakeSynth(voices: { lang: string; localService: boolean }[]) {
   return { synth: synth as unknown as SpeechSynthesis, spoken };
 }
 
-const options = (overrides = {}) => ({ ...DEFAULT_SPEECH_SETTINGS, onStart: vi.fn(), ...overrides });
+const options = (overrides = {}) => ({ ...DEFAULT_SPEECH_SETTINGS, onStart: vi.fn(), onProgress: vi.fn(), ...overrides });
 
 describe('createWebSpeechProvider', () => {
   beforeEach(() => {
@@ -46,6 +47,33 @@ describe('createWebSpeechProvider', () => {
     expect(onStart).toHaveBeenCalled();
     utterance!.onend?.();
     expect(await result).toEqual({ kind: 'ended' });
+  });
+
+  it('speaks one sentence at a time and reports its place', async () => {
+    const { synth, spoken } = createFakeSynth([{ lang: 'en-US', localService: true }]);
+    const onProgress = vi.fn();
+    const result = createWebSpeechProvider(synth).speak('Dr. Lee left. * He ran.', options({ onProgress }));
+    await vi.waitFor(() => expect(spoken).toHaveLength(1));
+    expect(spoken[0]!.text).toBe('Dr. Lee left. ');
+    expect(onProgress).toHaveBeenLastCalledWith({ sentence: 0, word: 0 });
+    spoken[0]!.onboundary?.({ name: 'word', charIndex: 4 });
+    expect(onProgress).toHaveBeenLastCalledWith({ sentence: 0, word: 4 });
+    spoken[0]!.onend?.();
+    await vi.waitFor(() => expect(spoken).toHaveLength(2));
+    expect(onProgress).toHaveBeenLastCalledWith({ sentence: 14, word: 14 });
+    spoken[1]!.onend?.();
+    expect(await result).toEqual({ kind: 'ended' });
+  });
+
+  it('does not start the next sentence after a stop', async () => {
+    const { synth, spoken } = createFakeSynth([{ lang: 'en-US', localService: true }]);
+    const provider = createWebSpeechProvider(synth);
+    const result = provider.speak('One. Two.', options());
+    await vi.waitFor(() => expect(spoken).toHaveLength(1));
+    spoken[0]!.onend?.();
+    provider.stop();
+    expect(await result).toEqual({ kind: 'stopped' });
+    expect(spoken).toHaveLength(1);
   });
 
   it('reports stopped speech and real failures differently', async () => {

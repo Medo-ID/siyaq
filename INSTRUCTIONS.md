@@ -85,7 +85,7 @@ Show the original text and its Arabic translation. No word-by-word breakdown.
 
 ### Card actions
 
-Listen/Stop, Slow, Copy, Close. No clutter.
+Listen/Pause/Resume, Slow, Copy, Close. No clutter.
 
 ## 5. Translation
 
@@ -160,7 +160,9 @@ Replaces Gemini, whose API terms say it is "not for consumer use".
 - Use `speechSynthesis` and `SpeechSynthesisUtterance`.
 - Use local (`localService`) `en-*` voices, preferring US English (`en-US`) for now. Other accents can come later. Handle `voiceschanged`, because voices load asynchronously.
 - Non-local voices may send text to a remote service, so use them only after the user turns on an "Allow online voices" setting (off by default). If only online voices exist, the message points to that setting.
-- Play/stop toggle. Cancel any current speech before starting another utterance.
+- Play/pause/resume toggle. Resume continues from the same word, or from the sentence's start if the voice doesn't report words. Escape stops, and the next play starts over.
+- **Player:** playing two or more sentences opens a small bar at the bottom of the page: previous/next sentence, Pause/Resume, a Slow toggle, progress, and Close. It doesn't depend on the selection, so it stays on scroll, clicks, and word lookups, until the text ends or the user closes it. Escape closes an open card first, then pauses the player.
+- Cancel any current speech before starting another utterance. Interrupted text keeps its place, in the page's memory only.
 - If no usable English voice exists, show a short, friendly message.
 - **Slow** uses a fixed `0.6x` rate, independent of the normal speech-rate setting.
 

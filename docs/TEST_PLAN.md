@@ -51,8 +51,12 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 
 ## Milestone 6: pronunciation and audio
 
-- [ ] 6.1 Click Pronounce on a word. It is spoken in English, and the icon changes to Stop.
-- [ ] 6.2 Click Stop. Speech ends at once.
+- [ ] 6.1 Click Pronounce on a word. It is spoken in English, and the icon changes to Pause.
+- [ ] 6.2 Pronounce several paragraphs and click Pause midway. Speech ends at once and other audio returns to normal. Click Resume: it continues from the same word.
+- [ ] 6.2a A player appears at the bottom for two or more sentences, and not for one word or sentence. It stays when you scroll or click elsewhere, and disappears when the text ends or you close it.
+- [ ] 6.2b In the player: Previous and Next move by sentence. Slow turns on (repeats the sentence) and off (continues), also while paused.
+- [ ] 6.2c During a long text, look up and pronounce a word. The player pauses, and Resume continues the long text.
+- [ ] 6.2d During a long text with a card open, Escape closes the card. A second Escape pauses the player.
 - [ ] 6.3 In the card, Listen works, and Slow is clearly slower.
 - [ ] 6.4 Set the speech rate to 1.5×. Listen is faster; Slow is unchanged.
 - [ ] 6.5 Play a video in another tab and pronounce a long sentence. The video gets quieter (not silent), then returns to its volume.

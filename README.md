@@ -8,7 +8,7 @@ Siyaq (سياق, "context") is a browser extension for people who read English a
 
 - **Translate a word:** its meaning in that sentence, its literal meaning, and the full sentence in Arabic.
 - **Translate a sentence or phrase:** the original text and its Arabic translation.
-- **Listen:** normal speed or slow. Other audio in your browser gets quieter while it speaks.
+- **Listen:** normal speed or slow, with pause and resume. Longer text gets a small player, so you can listen to a whole article. Other audio in your browser gets quieter while it speaks.
 - **Control it:** turn it off everywhere or on one site, and set the speech rate.
 
 Translation runs on your device. There is no account, API key, or payment, and it works offline once installed.

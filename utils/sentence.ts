@@ -20,17 +20,31 @@ export function findSentence({ before, word, after }: WordInSentence): WordInSen
   };
 }
 
-function findSentenceBounds(text: string, position: number): { start: number; end: number } {
-  let start = 0;
-  let end = 0;
+interface Bounds {
+  start: number;
+  end: number;
+}
+
+function findSentenceBounds(text: string, position: number): Bounds {
+  const sentences = splitSentences(text);
+  return sentences.find(({ end }) => end > position) ?? sentences.at(-1) ?? { start: 0, end: 0 };
+}
+
+/** The sentences with something to say. */
+export function getSpokenSentences(text: string): Bounds[] {
+  return splitSentences(text).filter(({ start, end }) => /[\p{L}\p{N}]/u.test(text.slice(start, end)));
+}
+
+/** Covers the whole text, without breaking after abbreviations such as "Dr.". */
+function splitSentences(text: string): Bounds[] {
+  const sentences: Bounds[] = [];
   for (const { segment, index } of new Intl.Segmenter('en', { granularity: 'sentence' }).segment(text)) {
-    if (!ABBREVIATION_AT_END.test(text.slice(start, end))) {
-      if (end > position) break;
-      start = index;
-    }
-    end = index + segment.length;
+    const last = sentences.at(-1);
+    const end = index + segment.length;
+    if (last && ABBREVIATION_AT_END.test(text.slice(last.start, last.end))) last.end = end;
+    else sentences.push({ start: index, end });
   }
-  return { start, end };
+  return sentences;
 }
 
 /** Reads the visible text of the block around the selection, split at the selection. */

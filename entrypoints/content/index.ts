@@ -14,6 +14,7 @@ import { getReadableSelection, isSingleWord, type ReadableSelection } from '@/ut
 import { findSentence, readSurroundingText } from '@/utils/sentence';
 import type { TranslationRequest, TranslationResult } from '@/utils/translation/translate-selection';
 import { createCard } from './card';
+import { createPlayer } from './player';
 import { createToolbar } from './toolbar';
 
 const SELECTION_SETTLE_MS = 150;
@@ -32,8 +33,9 @@ export default defineContentScript({
     let latestUpdate = 0;
     let timer: number | undefined;
 
-    const isOurs = (event: Event) => event.target === ui?.shadowHost;
     const speech = createSpeech();
+    const player = createPlayer(speech, () => createUi(ctx, 'reader-player'));
+    const isOurs = (event: Event) => event.target === ui?.shadowHost || player.isTarget(event);
     ctx.onInvalidated(speech.stop);
 
     function hide() {
@@ -56,7 +58,7 @@ export default defineContentScript({
       if (!getReadableSelection(document)) return;
       if (!(await sendMessage('isActive'))) return;
 
-      ui ??= await createUi(ctx);
+      ui ??= await createUi(ctx, 'reader-ui');
       const selection = getReadableSelection(document);
       if (thisUpdate !== latestUpdate || !selection) return;
       show(createToolbar(selection.text, speech, (event) => openCard(selection, event)), selection.range);
@@ -66,7 +68,7 @@ export default defineContentScript({
       const range = selection.range.cloneRange();
       const request = createRequest(selection);
       const card = createCard(request, speech, () => {
-        speech.stop();
+        if (!player.isPlaying()) speech.pause();
         hide();
       });
       const thisUpdate = ++latestUpdate;
@@ -107,7 +109,9 @@ export default defineContentScript({
       'keydown',
       (event) => {
         if (event.key !== 'Escape') return;
-        speech.stop();
+        // A long text only pauses, once nothing else is open, so its place is never lost.
+        if (!player.isPlaying()) speech.stop();
+        else if (!ui?.shadowHost.isConnected) speech.pause();
         hide();
       },
       options,
@@ -151,9 +155,9 @@ export default defineContentScript({
   },
 });
 
-function createUi(ctx: ContentScriptContext) {
+function createUi(ctx: ContentScriptContext, name: string) {
   return createShadowRootUi(ctx, {
-    name: 'reader-ui',
+    name,
     position: 'inline',
     anchor: 'html',
     isolateEvents: true,
