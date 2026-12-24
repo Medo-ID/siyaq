@@ -1,20 +1,45 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createMediaLowering, parseLeaseMs } from './media-lowering';
+import { createMediaLowering } from './media-lowering';
 
-class FakeMedia {
-  constructor(public volume = 1) {}
-  matches = (selector: string) => selector === 'audio, video';
-}
-
-function createFakeDocument(media: FakeMedia[]) {
-  const listeners = new Set<(event: Event) => void>();
+/** Each test gets its own class, because lowering wraps the prototype. `heard` is the real volume. */
+function setUp() {
+  class FakeMedia {
+    heard: number;
+    constructor(volume = 1) {
+      this.heard = volume;
+    }
+    get volume() {
+      return this.heard;
+    }
+    set volume(value: number) {
+      if (!(value >= 0 && value <= 1)) throw new RangeError('volume');
+      this.heard = value;
+    }
+    play() {
+      return Promise.resolve();
+    }
+    matches(selector: string) {
+      return selector === 'audio, video';
+    }
+  }
+  const attached: FakeMedia[] = [];
+  const listeners = new Map<(event: Event) => void, string>();
   const doc = {
-    querySelectorAll: () => media,
-    addEventListener: (_type: string, listener: (event: Event) => void) => listeners.add(listener),
+    querySelectorAll: () => attached,
+    addEventListener: (type: string, listener: (event: Event) => void) => listeners.set(listener, type),
     removeEventListener: (_type: string, listener: (event: Event) => void) => listeners.delete(listener),
   };
-  const play = (target: unknown) => listeners.forEach((listener) => listener({ target } as unknown as Event));
-  return { doc: doc as unknown as Document, play, listeners };
+  const fire = (type: string, target: unknown) =>
+    listeners.forEach((listenerType, listener) => {
+      if (listenerType === type) listener({ target } as unknown as Event);
+    });
+  const lowering = createMediaLowering(doc as unknown as Document, FakeMedia.prototype as unknown as HTMLMediaElement);
+  const attach = (volume: number) => {
+    const media = new FakeMedia(volume);
+    attached.push(media);
+    return media;
+  };
+  return { FakeMedia, attach, fire, listeners, lowering };
 }
 
 describe('createMediaLowering', () => {
@@ -25,65 +50,99 @@ describe('createMediaLowering', () => {
     vi.useRealTimers();
   });
 
-  it('lowers to a quarter and restores the original volume', () => {
-    const media = [new FakeMedia(1), new FakeMedia(0.4)];
-    const lowering = createMediaLowering(createFakeDocument(media).doc);
-    lowering.lower(5000);
-    expect(media.map((m) => m.volume)).toEqual([0.25, 0.1]);
-    lowering.lower(5000);
-    expect(media.map((m) => m.volume)).toEqual([0.25, 0.1]);
+  it('lowers to 15% and restores the original volume', () => {
+    const { attach, lowering, listeners } = setUp();
+    const media = [attach(1), attach(0.4)];
+    lowering.lower();
+    lowering.lower();
+    expect(media.map((m) => m.heard)).toEqual([0.15, 0.06]);
     lowering.restore();
-    expect(media.map((m) => m.volume)).toEqual([1, 0.4]);
-  });
-
-  it('keeps a volume someone changed while lowered', () => {
-    const media = new FakeMedia(1);
-    const lowering = createMediaLowering(createFakeDocument([media]).doc);
-    lowering.lower(5000);
-    media.volume = 0.7;
-    lowering.restore();
-    expect(media.volume).toBe(0.7);
-  });
-
-  it('lowers media that starts playing during speech, and stops watching after', () => {
-    const late = new FakeMedia(0.8);
-    const { doc, play, listeners } = createFakeDocument([]);
-    const lowering = createMediaLowering(doc);
-    lowering.lower(5000);
-    play(late);
-    play({ matches: () => false });
-    expect(late.volume).toBeCloseTo(0.2);
-    lowering.restore();
-    expect(late.volume).toBe(0.8);
+    expect(media.map((m) => m.heard)).toEqual([1, 0.4]);
     expect(listeners.size).toBe(0);
   });
 
-  it('restores by itself when the lease is not renewed', () => {
-    const media = new FakeMedia(1);
-    const lowering = createMediaLowering(createFakeDocument([media]).doc);
-    lowering.lower(5000);
-    vi.advanceTimersByTime(4000);
-    lowering.lower(5000);
-    vi.advanceTimersByTime(4000);
-    expect(media.volume).toBe(0.25);
-    vi.advanceTimersByTime(1000);
-    expect(media.volume).toBe(1);
+  it('never lets a volume set during speech be heard, then applies it', () => {
+    const { attach, lowering } = setUp();
+    const media = attach(1);
+    lowering.lower();
+    for (const volume of [0.4, 1, 0.8]) {
+      media.volume = volume;
+      expect(media.heard).toBeCloseTo(volume * 0.15);
+    }
+    lowering.restore();
+    expect(media.heard).toBe(0.8);
   });
 
-  it('does nothing harmful when restoring twice or without lowering', () => {
-    const media = new FakeMedia(0.5);
-    const lowering = createMediaLowering(createFakeDocument([media]).doc);
-    lowering.restore();
-    lowering.lower(5000);
-    lowering.restore();
-    lowering.restore();
+  it('shows the page its own volume, so it never saves the lowered one', () => {
+    const { attach, lowering } = setUp();
+    const media = attach(0.8);
+    lowering.lower();
+    expect(media.volume).toBe(0.8);
+    media.volume = 0.5;
     expect(media.volume).toBe(0.5);
   });
-});
 
-describe('parseLeaseMs', () => {
-  it.each([1, 5000, 60_000])('accepts %s', (value) => expect(parseLeaseMs(value)).toBe(value));
-  it.each([0, -1, 60_001, Infinity, NaN, '5000', null, undefined, {}])('rejects %s', (value) =>
-    expect(parseLeaseMs(value)).toBeNull(),
-  );
+  it('lowers a player that is not attached to the page', () => {
+    const { FakeMedia, lowering } = setUp();
+    const playing = new FakeMedia(1);
+    void playing.play();
+    lowering.lower();
+    expect(playing.heard).toBe(0.15);
+    const next = new FakeMedia(0.8);
+    void next.play();
+    expect(next.heard).toBeCloseTo(0.12);
+    lowering.restore();
+    expect([playing.heard, next.heard]).toEqual([1, 0.8]);
+  });
+
+  it('lowers media started by autoplay, and ignores other targets', () => {
+    const { FakeMedia, fire, lowering } = setUp();
+    const media = new FakeMedia(1);
+    lowering.lower();
+    fire('play', media);
+    fire('play', { matches: () => false });
+    expect(media.heard).toBe(0.15);
+  });
+
+  it("lowers a change made with the browser's own controls", () => {
+    const { attach, fire, lowering } = setUp();
+    const media = attach(1);
+    lowering.lower();
+    fire('volumechange', media);
+    expect(media.volume).toBe(1);
+    media.heard = 0.6;
+    fire('volumechange', media);
+    expect(media.heard).toBeCloseTo(0.09);
+    lowering.restore();
+    expect(media.heard).toBe(0.6);
+  });
+
+  it('restores by itself when the lease is not renewed', () => {
+    const { attach, lowering } = setUp();
+    const media = attach(1);
+    lowering.lower();
+    vi.advanceTimersByTime(4000);
+    lowering.lower();
+    vi.advanceTimersByTime(4000);
+    expect(media.heard).toBe(0.15);
+    vi.advanceTimersByTime(1000);
+    expect(media.heard).toBe(1);
+  });
+
+  it('leaves the page alone when no speech plays', () => {
+    const { FakeMedia, attach, lowering } = setUp();
+    const media = attach(1);
+    lowering.restore();
+    media.volume = 0.3;
+    void new FakeMedia().play();
+    expect([media.volume, media.heard]).toEqual([0.3, 0.3]);
+  });
+
+  it("keeps the browser's error for a wrong volume", () => {
+    const { attach, lowering } = setUp();
+    const media = attach(1);
+    lowering.lower();
+    expect(() => (media.volume = 2)).toThrow(RangeError);
+    expect(media.heard).toBe(0.15);
+  });
 });

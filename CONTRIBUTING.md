@@ -17,7 +17,8 @@ Before a pull request, run the typecheck, the tests, and both builds. Manual che
 ## Layout
 
 - `entrypoints/content/`: selection, icons, and card
-- `entrypoints/media.content.ts`: lowers audio in every frame
+- `entrypoints/media-lowering.content.ts`: lowers audio in every frame, from the page's own world
+- `entrypoints/media.content.ts`: passes it the background's messages
 - `entrypoints/background.ts`: translation and coordination between tabs
 - `entrypoints/offscreen/`, `entrypoints/translation-worker.ts`: run the translation engine
 - `entrypoints/popup/`: settings

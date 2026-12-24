@@ -58,9 +58,11 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 - [ ] 6.5 Play a video in another tab and pronounce a long sentence. The video gets quieter (not silent), then returns to its volume.
 - [ ] 6.6 Repeat 6.5 with a video in the same tab, and with an embedded YouTube video.
 - [ ] 6.7 Start the video while speech is already playing. It is lowered too.
+- [ ] 6.7a During speech, refresh a tab that plays by itself, and let a playlist move to its next track. Both are lowered without restarting speech.
+- [ ] 6.7b Repeat 6.5 and 6.7a with YouTube, YouTube Music, and Spotify's web player. Drag their volume during speech: there is no loud jump.
 - [ ] 6.8 Stop speech midway. The volume returns.
 - [ ] 6.9 Close the reading tab midway. The other tab's volume returns within about 5 seconds.
-- [ ] 6.10 Change the video's volume during speech. Your new volume is kept.
+- [ ] 6.10 Change the video's volume during speech. It stays lowered, and your new volume applies when speech ends.
 - [ ] 6.11 Disable the extension on the video's site. Its audio is still lowered, but no icons appear there.
 - [ ] 6.12 If the device has only online voices, the message points to "Allow online voices", and turning it on makes speech work.
 

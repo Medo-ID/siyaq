@@ -22,6 +22,16 @@ describe('createLoweringRelay', () => {
     expect(broadcast).toHaveBeenLastCalledWith('restore');
   });
 
+  it('tells a new page whether any tab is speaking', () => {
+    let now = 0;
+    const relay = createLoweringRelay(vi.fn(), () => now);
+    expect(relay.isSpeaking()).toBe(false);
+    relay.speaking(1);
+    expect(relay.isSpeaking()).toBe(true);
+    now = 5000;
+    expect(relay.isSpeaking()).toBe(false);
+  });
+
   it('ignores a tab that stopped renewing, such as a closed one', () => {
     let now = 0;
     const broadcast = vi.fn();

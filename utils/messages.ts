@@ -9,8 +9,10 @@ interface ProtocolMap {
   /** Sent by a tab while it speaks, to keep other audio lowered. */
   speaking(): void;
   speechEnded(): void;
+  /** Asked by each media script as its page loads, so audio that starts during speech is lowered at once. */
+  isSpeaking(): boolean;
   /** Sent only by the background to every tab's media script. */
-  lowerMedia(leaseMs: number): void;
+  lowerMedia(): void;
   restoreMedia(): void;
   /** Sent only by the background to Chrome's offscreen page. */
   runLocalModel(input: { text: string; html: boolean }): string;

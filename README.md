@@ -48,7 +48,7 @@ Selected text is translated on your device and is never saved. Text leaves your 
 - PDFs, text inside images, and browser pages (such as settings and extension stores) are not supported.
 - Selections are limited to 5,000 characters.
 - Pronunciation uses the English voices on your device. Some systems, often Linux, have none.
-- Audio lowering can't reach some players, such as those that use the Web Audio API, or tabs opened before the extension was installed or updated.
+- Audio lowering can't reach desktop apps, players that use the Web Audio API, or tabs opened before the extension was installed or updated.
 
 ## License
 

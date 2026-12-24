@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import type { Browser } from 'wxt/browser';
 import background from '@/entrypoints/background';
-import { LOWERING_LEASE_MS } from './media-lowering';
 
 const send = (type: string, tab?: Browser.tabs.Tab) =>
   new Promise((resolve) => {
@@ -25,7 +24,7 @@ describe('lowering audio in every tab', () => {
 
     await send('speaking', reading);
     await vi.waitFor(() => expect(sent).toHaveBeenCalledTimes(tabCount));
-    expect(sent).toHaveBeenCalledWith(other.id, expect.objectContaining({ data: LOWERING_LEASE_MS }), undefined, expect.any(Function));
+    expect(sent).toHaveBeenCalledWith(other.id, expect.objectContaining({ type: 'lowerMedia' }), undefined, expect.any(Function));
 
     await send('speechEnded', reading);
     await vi.waitFor(() => expect(sent).toHaveBeenCalledTimes(tabCount * 2));

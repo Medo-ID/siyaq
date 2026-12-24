@@ -7,17 +7,22 @@ import { LOWERING_LEASE_MS } from './media-lowering';
 export function createLoweringRelay(broadcast: (action: 'lower' | 'restore') => void, now = Date.now) {
   const lastHeartbeat = new Map<number, number>();
 
+  function isSpeaking() {
+    for (const [id, time] of lastHeartbeat) {
+      if (now() - time >= LOWERING_LEASE_MS) lastHeartbeat.delete(id);
+    }
+    return lastHeartbeat.size > 0;
+  }
+
   return {
+    isSpeaking,
     speaking(tabId: number) {
       lastHeartbeat.set(tabId, now());
       broadcast('lower');
     },
     ended(tabId: number) {
       lastHeartbeat.delete(tabId);
-      for (const [id, time] of lastHeartbeat) {
-        if (now() - time >= LOWERING_LEASE_MS) lastHeartbeat.delete(id);
-      }
-      if (lastHeartbeat.size === 0) broadcast('restore');
+      if (!isSpeaking()) broadcast('restore');
     },
   };
 }

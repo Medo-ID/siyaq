@@ -168,13 +168,14 @@ Replaces Gemini, whose API terms say it is "not for consumer use".
 
 Part of the MLP. Do not postpone it.
 
-- When speech starts, lower accessible `<audio>`/`<video>` elements in all tabs, including the one being read, to 25% of their original volume. Never mute or stop them.
+- When speech starts, lower accessible `<audio>`/`<video>` elements in all tabs, including the one being read, to 15% of their original volume. Never mute or stop them.
 - Restore original volumes when speech ends, is cancelled, or fails, including when the reading tab closes or the extension context is lost.
 - Handle media elements that appear during playback.
 - Apply this to every accessible tab, including sites where the user disabled the extension. On those sites only the volume changes; no extension UI appears.
 - Never lower our own pronunciation.
 - Cover embedded frames (e.g. an embedded YouTube video) with a separate, media-only content script that runs in all frames and shows no UI.
-- Best effort. Document the limits: browser-restricted pages, inaccessible tabs and frames, Web Audio API sources, media not attached to the page, and tabs that were already open when the extension was installed or updated, until they are reloaded.
+- Best effort. Document the limits: browser-restricted pages, inaccessible tabs and frames, Web Audio API sources, desktop apps, and tabs that were already open when the extension was installed or updated, until they are reloaded.
+- A small script in the page's own world (`world: 'MAIN'`) wraps `volume` and `play`, so detached players such as Spotify's are covered and a new volume is never heard at full level. It gets no user data.
 - No extra permissions (decided). Explain any new permission and get my approval first.
 
 ### Optional: Chirp 3 HD BYOK
