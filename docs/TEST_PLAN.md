@@ -36,16 +36,16 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 
 ## Milestone 5: translation and card
 
-- [ ] 5.1 Turn off the network, select one word, and click Translate. A translation still appears.
+- [x] 5.1 Turn off the network, select one word, and click Translate. A translation still appears.
 - [ ] 5.2 Word card: the original sentence with the word in bold, then "In this sentence", "Literal meaning", and "Full sentence".
 - [ ] 5.3 Try "bank" in "We sat on the bank of the river." The contextual meaning is about a river, not money. If it is wrong, note it: some errors are expected from the local model.
 - [ ] 5.4 Sentence card: only the original text and its Arabic translation.
 - [ ] 5.5 Arabic reads right to left, with punctuation on the correct side.
 - [ ] 5.6 Copy shows "Copied", and pasting gives the main Arabic text.
 - [ ] 5.7 An open card moves with its text on scroll. Close, Escape, and a click outside each close it.
-- [ ] 5.8 Select more than 5,000 characters. The card asks for a shorter selection and shows no partial translation.
+- [x] 5.8 Select more than 5,000 characters. The card asks for a shorter selection and shows no partial translation.
 - [ ] 5.9 Translate about 20 different selections in a row. It stays fast and never gets stuck.
-- [ ] 5.10 Note the extension's memory in the browser's task manager, wait two minutes, and check that it dropped by about 200 MB.
+- [x] 5.10 Note the extension's memory in the browser's task manager, wait two minutes, and check that it dropped by about 200 MB. (Measured in Firefox 157: 658 MB with the model loaded, 395 MB after about 70 seconds idle.)
 - [ ] 5.11 Test a site with a strict security policy (e.g. github.com). The card works and looks right.
 - [ ] 5.12 Check the card in both light and dark mode.
 
@@ -63,11 +63,11 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 - [ ] 6.6 Repeat 6.5 with a video in the same tab, and with an embedded YouTube video.
 - [ ] 6.7 Start the video while speech is already playing. It is lowered too.
 - [ ] 6.7a During speech, refresh a tab that plays by itself, and let a playlist move to its next track. Both are lowered without restarting speech.
-- [ ] 6.7b Repeat 6.5 and 6.7a with YouTube, YouTube Music, and Spotify's web player. Drag their volume during speech: there is no loud jump.
+- [x] 6.7b Repeat 6.5 and 6.7a with YouTube, YouTube Music, and Spotify's web player. Drag their volume during speech: there is no loud jump.
 - [ ] 6.8 Stop speech midway. The volume returns.
-- [ ] 6.9 Close the reading tab midway. The other tab's volume returns within about 5 seconds.
+- [x] 6.9 Close the reading tab midway. The other tab's volume returns within about 5 seconds. (Volume returned after about 2 seconds.)
 - [ ] 6.10 Change the video's volume during speech. It stays lowered, and your new volume applies when speech ends.
-- [ ] 6.11 Disable the extension on the video's site. Its audio is still lowered, but no icons appear there.
+- [x] 6.11 Disable the extension on the video's site. Its audio is still lowered, but no icons appear there.
 - [ ] 6.12 If the device has only online voices, the message points to "Allow online voices", and turning it on makes speech work.
 
 ## Milestone 10: look and accessibility
