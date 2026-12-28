@@ -30,6 +30,7 @@ Must work in **both Chrome and Firefox**, using local/on-device solutions wherev
 - Pronunciation with the Web Speech API, including Slow.
 - Lowering accessible audio in all tabs, including the one being read, during pronunciation, then restoring it.
 - Settings and per-site controls.
+- English text in as many places in a tab as browsers allow (decided 28 December 2026): normal pages, text fields, PDFs (in our own reader page), and images or paused video (on-device text recognition).
 
 ### Layer 2: Optional enhancements (after the MLP, off until the user enables them)
 
@@ -40,18 +41,18 @@ Must work in **both Chrome and Firefox**, using local/on-device solutions wherev
 
 ### Later (DO NOT BUILD NOW)
 
-- OCR, image text recognition, video/image text extraction, visual-content recognition, and any other non-selectable text.
+- Live video translation, or speech-to-text for audio and video.
+- Our own models (decided after the first release): a fine-tuned English-Arabic model that runs in the bundled engine, then reading aloud in the user's own voice, on the device and with clear consent.
 - Explaining technical jargon by field (e.g. with an on-device LLM).
 - Language pairs other than English -> Arabic, and any multi-language UI.
 - Mobile browsers.
 - History or vocabulary list.
-- PDF support. Document it as a known limitation.
 
 Keep the design open to these, but do not scaffold them.
 
 ## 3. Product rules
 
-- Cross-browser extension (Chromium + Firefox) for normal, readable web page text.
+- Cross-browser extension (Chromium + Firefox) for the text people read in a browser tab.
 - Open source and free to use. No user accounts, backend server, synchronization, analytics, telemetry, or tracking.
 - Enabled globally by default. Users can disable it globally or on individual websites (an exclusion list, not a whitelist).
 - Only selected text, plus the sentence containing a selected word, is processed. There is no free-text translation input. Settings and API-key fields are the only inputs.
@@ -65,7 +66,20 @@ Keep the design open to these, but do not scaffold them.
 - When the user selects valid text, show two small icon buttons near the end of the selection: **Translate** and **Pronounce**.
 - Never open a card, translate, or speak automatically. The user must click an action (or activate it by keyboard).
 - The buttons must not interfere with copying, highlighting, scrolling, or normal reading. They disappear on scroll, Escape, or clicking outside.
-- Ignore selections inside password inputs, text inputs, textareas, `contenteditable` elements, and any other editable field. Never process text the user is writing.
+- Text fields and editors (`contenteditable`) work like page text, but only after the user selects text and clicks an action. Never act on typing, and never change the field.
+- Always ignore password, payment-card, and one-time-code fields.
+- Moving into a field with Tab selects its text by itself. That must not show the buttons.
+
+### PDFs
+
+- Browsers keep extensions out of their built-in PDF viewers, so the popup opens the PDF in Siyaq's own reader page (`pdfjs-dist`), where selection works as on any page.
+- The file is read in the browser and never uploaded.
+
+### Images and video
+
+- "Capture text" in the popup freezes the visible tab. The user draws a box, and the text inside is recognized on the device (`tesseract.js-core`), then translated in the normal card.
+- Each recognized word can be clicked to see its meaning in its sentence.
+- Never capture without that click, and never save or send the image. Protected video may come out black.
 
 ### Card for a single word
 
@@ -279,7 +293,7 @@ Rules:
 ## 13. Open-source hygiene
 
 - License: MIT, with a `LICENSE` file. Keep third-party notices for bundled components, such as MPL-2.0 engines and models.
-- `README.md`: what it does, the no-key core experience, the optional BYOK enhancements, known limitations (including PDFs), a screenshot placeholder, install-from-source steps for both browsers, permissions explained, and a privacy summary.
+- `README.md`: what it does, the no-key core experience, the optional BYOK enhancements, known limitations (such as browser pages and protected video), a screenshot placeholder, install-from-source steps for both browsers, permissions explained, and a privacy summary.
 - `CONTRIBUTING.md`: setup, scripts, and how to add a translation or speech provider.
 - Conventional commits (`feat:`, `fix:`, `chore:`...). One logical change per commit.
 - Never commit secrets, `.env` files, or build output (`.output/`, `.wxt/`).
