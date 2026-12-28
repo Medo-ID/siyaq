@@ -65,7 +65,7 @@ export default defineContentScript({
     }
 
     async function openCard(selection: ReadableSelection, event: MouseEvent) {
-      const range = selection.range.cloneRange();
+      const { range } = selection;
       const request = createRequest(selection);
       const card = createCard(request, speech, () => {
         if (!player.isPlaying()) speech.pause();
@@ -101,7 +101,10 @@ export default defineContentScript({
     // Capture listeners still run when the page stops event propagation.
     const options = { capture: true, passive: true };
 
-    ctx.addEventListener(document, 'selectionchange', scheduleUpdate);
+    ctx.addEventListener(document, 'selectionchange', () => {
+      // With caret browsing on, Firefox clears the selection when focus moves to our UI.
+      if (document.activeElement !== ui?.shadowHost) scheduleUpdate();
+    });
     ctx.addEventListener(window, 'scroll', onScroll, options);
     ctx.addEventListener(window, 'resize', hide, options);
     ctx.addEventListener(

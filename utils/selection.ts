@@ -21,7 +21,7 @@ export function getReadableSelection(doc: Document): ReadableSelection | null {
   if ([selection.anchorNode, selection.focusNode, getFocusedElement(doc)].some(isEditable)) return null;
 
   const text = selection.toString().trim();
-  return hasEnglishLetters(text) ? { text, range: selection.getRangeAt(0) } : null;
+  return hasEnglishLetters(text) ? { text, range: selection.getRangeAt(0).cloneRange() } : null;
 }
 
 function getFocusedElement(doc: Document): Element | null {
