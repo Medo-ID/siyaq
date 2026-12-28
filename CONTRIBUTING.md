@@ -16,11 +16,12 @@ Before a pull request, run the typecheck, the tests, and both builds. Manual che
 
 ## Layout
 
-- `entrypoints/content/`: selection, icons, and card
+- `entrypoints/content/`: selection, icons, card, and the capture overlay
+- `entrypoints/reader/`: the PDF reader, which loads the content script itself
 - `entrypoints/media-lowering.content.ts`: lowers audio in every frame, from the page's own world
 - `entrypoints/media.content.ts`: passes it the background's messages
 - `entrypoints/background.ts`: translation and coordination between tabs
-- `entrypoints/offscreen/`, `entrypoints/translation-worker.ts`: run the translation engine
+- `entrypoints/offscreen/`, `entrypoints/translation-worker.ts`, `entrypoints/ocr-worker.ts`: run the translation and text recognition engines
 - `entrypoints/popup/`: settings
 - `utils/`: shared code and tests
 - `assets/icon.svg`: source of the PNG icons in `public/icon/`

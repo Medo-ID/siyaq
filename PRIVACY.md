@@ -5,10 +5,11 @@ Siyaq has no account, server, analytics, or tracking.
 ## What stays on your device
 
 - **Selected text.** When you click Translate, the selected text is translated by an engine bundled with the extension. For a single word, the sentence around it is used too. No download is needed after installation.
+- **Text fields.** Text in a field is used only when you select it, and translated only when you click. Password, payment-card, and one-time-code fields are always ignored.
+- **PDFs.** Siyaq's reader opens the file in your browser. It is never uploaded. When you open a PDF from a website, the reader downloads it from that website again.
+- **Captured pictures.** When you click "Capture text", Siyaq takes one picture of the visible tab and reads the part you choose on your device. The picture is kept in memory only until you finish, and is never saved or sent.
 - **Recent translations.** Up to 100 are kept in memory to avoid repeating work. They are never written to disk.
 - **Settings.** Your on/off choices, the list of sites you turned off, the speech rate, and the online voices choice are saved in the browser's local extension storage. They are not synchronized. Removing the extension deletes them.
-
-Siyaq ignores text in input fields and editors.
 
 ## What can leave your device
 

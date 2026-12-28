@@ -29,7 +29,9 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 - [ ] 4.1 Select a word, then a sentence. Two icons appear near the end of the selection; nothing is translated or spoken.
 - [ ] 4.2 Icons disappear on scroll, on Escape, and on a click elsewhere.
 - [ ] 4.3 With icons visible, Ctrl+C still copies the selected page text.
-- [ ] 4.4 Select text in a search box, a textarea, and a rich editor (e.g. an email draft). No icons appear.
+- [ ] 4.4 Select text in a search box, a textarea, and a rich editor (e.g. an email draft). The icons appear, and a word shows its meaning in its sentence.
+- [ ] 4.4a Select text in a password field and a payment-card field. No icons appear.
+- [ ] 4.4b Move through a form with Tab. No icons appear, although the browser selects each field's text.
 - [ ] 4.5 Select only numbers, or only Arabic text. No icons appear.
 - [ ] 4.6 Select text at the right and bottom edges of the window. The icons stay fully visible.
 - [ ] 4.7 Reach the icons with Tab and activate one with Enter. The focus ring is visible.
@@ -79,6 +81,16 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 - [ ] 10.5 Turn on "reduce motion" in the system settings. The card appears without movement.
 - [ ] 10.6 Translate a long paragraph. The Arabic is visible without scrolling, the original text scrolls in its own small area with a visible scrollbar that can be dragged, and the buttons stay at the top. The scrollbar looks the same in every browser.
 - [ ] 10.7 Zoom the page to 200%. The card still fits and is usable.
+
+## PDFs and capture
+
+- [ ] 12.1 Chrome and Brave: open a PDF from a website, then choose "Read this PDF" in the popup. It opens in Siyaq's reader.
+- [ ] 12.2 Firefox: the same button explains how to download the file. Drop the file in the reader, and it opens.
+- [ ] 12.3 In the reader, look up a word and a sentence that continues on the next line, listen, zoom, and scroll through a long PDF.
+- [ ] 12.4 Choose "Capture text" on a page with an image that contains English. Draw a box: the text and its translation appear.
+- [ ] 12.5 In that card, click a word. Its meaning in the sentence appears.
+- [ ] 12.6 Repeat 12.4 on a paused video with subtitles, and on a scanned PDF in the reader.
+- [ ] 12.7 In the capture view, Escape cancels, Enter reads everything, and an empty area says that no English text was found.
 
 ## Milestone 11: docs and release
 
