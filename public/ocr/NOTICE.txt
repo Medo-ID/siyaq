@@ -1,0 +1,5 @@
+tesseract-core-simd-lstm.js and tesseract-core-simd-lstm.wasm come from tesseract.js-core
+(https://github.com/naptha/tesseract.js-core), and eng.traineddata.gz from Tesseract's
+English model (https://github.com/tesseract-ocr/tessdata_best).
+
+Both are under the Apache License 2.0. A copy is in LICENSE.

@@ -1,4 +1,4 @@
-// @ts-expect-error Node's types are not installed, and only this test helper needs them.
+// @ts-expect-error Node's types are not installed.
 import { readFile as readNodeFile } from 'node:fs/promises';
 import { createEngine, type LoadBergamot, type TranslateText } from '@/utils/translation/engine';
 

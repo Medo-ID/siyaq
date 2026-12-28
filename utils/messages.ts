@@ -1,5 +1,6 @@
 import { defineExtensionMessaging } from '@webext-core/messaging';
 import type { SpeechSettings } from './speech/provider';
+import type { LocalModelInput } from './translation/local-model';
 import type { TranslationRequest, TranslationResult } from './translation/translate-selection';
 
 interface ProtocolMap {
@@ -14,8 +15,13 @@ interface ProtocolMap {
   /** Sent only by the background to every tab's media script. */
   lowerMedia(): void;
   restoreMedia(): void;
+  /** Sent by the popup to the tab it captured, with the picture as a PNG data URL. */
+  startCapture(image: string): void;
+  /** Reads the English text in a picture, or returns an empty string. */
+  readImage(image: string): string;
   /** Sent only by the background to Chrome's offscreen page. */
-  runLocalModel(input: { text: string; html: boolean }): string;
+  runLocalModel(input: LocalModelInput): string;
+  runOcr(image: string): string;
 }
 
 const ignore = () => {};

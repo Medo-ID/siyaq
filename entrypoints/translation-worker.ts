@@ -1,5 +1,6 @@
 import { defineUnlistedScript } from '#imports';
 import type { WorkerRequest, WorkerResponse } from '@/utils/translation/engine-client';
+import type { LocalModelInput } from '@/utils/translation/local-model';
 import { createEngine, type LoadBergamot } from '@/utils/translation/engine';
 
 // Both exist in this worker: the first is built in, the second comes from Mozilla's script.
@@ -26,12 +27,12 @@ async function loadEngine() {
 export default defineUnlistedScript(() => {
   const engine = loadEngine();
 
-  self.onmessage = async ({ data: { id, text, html } }: MessageEvent<WorkerRequest>) => {
+  self.onmessage = async ({ data: { id, input } }: MessageEvent<WorkerRequest<LocalModelInput>>) => {
     const reply = (response: WorkerResponse) => self.postMessage(response);
     try {
-      reply({ id, translated: (await engine)(text, html) });
+      reply({ id, output: (await engine)(input.text, input.html) });
     } catch {
-      reply({ id, translated: null });
+      reply({ id, output: null });
     }
   };
 });

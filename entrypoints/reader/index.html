@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Siyaq PDF reader</title>
+    <link rel="icon" href="/icon/32.png" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body class="flex h-screen flex-col bg-surface font-sans text-sm text-ink">
+    <header class="flex items-center gap-3 border-b border-line px-4 py-2">
+      <img src="/icon/48.png" alt="" class="size-6" />
+      <h1 id="title" class="min-w-0 flex-1 truncate font-semibold">Siyaq PDF reader</h1>
+      <span id="page" class="text-muted"></span>
+      <div class="flex gap-1">
+        <button id="zoom-out" type="button" class="action" aria-label="Zoom out">−</button>
+        <button id="zoom-in" type="button" class="action" aria-label="Zoom in">+</button>
+      </div>
+      <button id="open" type="button" class="action">Open a file</button>
+      <input id="file" type="file" accept="application/pdf,.pdf" class="hidden" />
+    </header>
+    <main class="relative min-h-0 flex-1">
+      <div id="container" class="absolute inset-0 overflow-auto" tabindex="0">
+        <div id="viewer" class="pdfViewer"></div>
+      </div>
+      <p id="message" role="status" class="pointer-events-none absolute inset-0 m-auto h-fit max-w-md p-8 text-center text-base">
+        Open a PDF, or drop one here. It stays on your device.
+      </p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,6 +1,8 @@
 import { browser, defineBackground } from '#imports';
+import { isCapturedImage } from '@/utils/captured-image';
 import { createLoweringRelay } from '@/utils/lowering-relay';
 import { onMessage, sendMessage } from '@/utils/messages';
+import { createOcrRunner } from '@/utils/ocr';
 import { getSpeechSettings, isActiveOn } from '@/utils/settings';
 import { getSiteHostname } from '@/utils/sites';
 import { createLocalModelRunner } from '@/utils/translation/local-model';
@@ -11,6 +13,7 @@ export default defineBackground(() => {
   const translateSelection = createSelectionTranslator(createLocalProvider(createLocalModelRunner()));
 
   onMessage('isActive', async ({ sender }) => {
+    if (sender.url?.startsWith(browser.runtime.getURL('/reader.html'))) return true;
     const hostname = getSiteHostname(sender.url);
     return hostname !== null && (await isActiveOn(hostname));
   });
@@ -18,6 +21,12 @@ export default defineBackground(() => {
   onMessage('translate', ({ data }) => {
     const request = parseTranslationRequest(data);
     return request ? translateSelection(request) : { kind: 'error', reason: 'failed' };
+  });
+
+  const readImage = createOcrRunner();
+  onMessage('readImage', ({ data }) => {
+    if (!isCapturedImage(data)) throw new Error('Invalid message.');
+    return readImage(data);
   });
 
   onMessage('speechSettings', () => getSpeechSettings());

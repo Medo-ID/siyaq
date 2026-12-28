@@ -3,6 +3,11 @@ export interface Size {
   height: number;
 }
 
+export interface Point {
+  x: number;
+  y: number;
+}
+
 type Box = Pick<DOMRect, 'top' | 'bottom' | 'right'>;
 
 const GAP = 8;

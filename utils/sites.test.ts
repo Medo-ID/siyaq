@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getSiteHostname, withSiteEnabled } from './sites';
+import { getSiteHostname, isPdfUrl, withSiteEnabled } from './sites';
 
 describe('getSiteHostname', () => {
   it.each([
@@ -40,5 +40,15 @@ describe('withSiteEnabled', () => {
     const sites = ['a.com'];
     withSiteEnabled(sites, 'a.com', true);
     expect(sites).toEqual(['a.com']);
+  });
+});
+
+describe('isPdfUrl', () => {
+  it.each(['https://a.com/paper.pdf', 'https://a.com/Paper.PDF?download=1', 'https://arxiv.org/pdf/2401.12345'])('accepts %s', (url) => {
+    expect(isPdfUrl(url)).toBe(true);
+  });
+
+  it.each([undefined, 'https://a.com/', 'https://a.com/pdf/', 'https://a.com/?file=x.pdf', 'file:///a.pdf'])('rejects %s', (url) => {
+    expect(isPdfUrl(url)).toBe(false);
   });
 });

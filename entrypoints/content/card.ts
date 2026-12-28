@@ -1,4 +1,5 @@
 import type { SpeechSession } from '@/utils/speech/session';
+import type { WordInSentence } from '@/utils/translation/marking';
 import type { TranslationRequest, TranslationResult } from '@/utils/translation/translate-selection';
 import { createIconButton, el } from './dom';
 import { createScrollArea } from './scroll-area';
@@ -9,7 +10,9 @@ const ERROR_MESSAGES = {
   failed: 'The translation did not work. Please try again.',
 };
 
-export function createCard(request: TranslationRequest, speech: SpeechSession, onClose: () => void) {
+export type OnWord = (word: WordInSentence, event: MouseEvent) => void;
+
+export function createCard(request: TranslationRequest, speech: SpeechSession, onClose: () => void, onWord?: OnWord) {
   const close = createIconButton('Close', 'close');
   close.addEventListener('click', onClose);
   const english = request.kind === 'word' ? request.word : request.text;
@@ -22,7 +25,7 @@ export function createCard(request: TranslationRequest, speech: SpeechSession, o
 
   // A long selection scrolls on its own, so the Arabic below it is visible right away.
   const isPhrase = request.kind === 'phrase';
-  const original = createOriginal(request);
+  const original = createOriginal(request, onWord);
   const card = el(
     'div',
     'acrylic appear fixed z-[2147483647] flex max-h-96 w-80 max-w-[calc(100vw-16px)] flex-col rounded-xl font-sans text-sm text-ink',
@@ -60,10 +63,30 @@ function createLoading(): HTMLElement {
   );
 }
 
-function createOriginal(request: TranslationRequest): HTMLElement {
+/** Splits text into words that can be clicked, and everything between them. */
+function createWordButtons(text: string, onWord: OnWord): (Node | string)[] {
+  let position = 0;
+  return text.split(/(\p{Script=Latin}+(?:['’-]\p{Script=Latin}+)*)/u).map((part, index) => {
+    const start = position;
+    position += part.length;
+    const isWord = index % 2 === 1;
+    if (!isWord) return part;
+    const button = el(
+      'button',
+      'cursor-pointer rounded-sm hover:bg-hover hover:text-accent focus-visible:outline-2 focus-visible:outline-accent',
+      part,
+    );
+    button.type = 'button';
+    const word = { before: text.slice(0, start), word: part, after: text.slice(start + part.length) };
+    button.addEventListener('click', (event) => onWord(word, event));
+    return button;
+  });
+}
+
+function createOriginal(request: TranslationRequest, onWord?: OnWord): HTMLElement {
   const original =
     request.kind === 'phrase'
-      ? el('p', 'max-h-20 px-4 text-muted whitespace-pre-line', request.text)
+      ? el('p', 'max-h-20 px-4 text-muted whitespace-pre-line', ...(onWord ? createWordButtons(request.text, onWord) : [request.text]))
       : el('p', 'text-muted', request.before, el('strong', 'text-ink', request.word), request.after);
   original.lang = 'en';
   original.dir = 'ltr';

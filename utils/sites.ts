@@ -5,6 +5,13 @@ export function getSiteHostname(url: string | undefined): string | null {
   return protocol === 'http:' || protocol === 'https:' ? hostname : null;
 }
 
+/** Guesses from the address, because reading the page's type needs another permission. */
+export function isPdfUrl(url: string | undefined): boolean {
+  if (!url || getSiteHostname(url) === null) return false;
+  const { pathname } = new URL(url);
+  return /\.pdf$/i.test(pathname) || /\/pdf\/[^/]+$/i.test(pathname);
+}
+
 export function withSiteEnabled(
   disabledSites: string[],
   hostname: string,

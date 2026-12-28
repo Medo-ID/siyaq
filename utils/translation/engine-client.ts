@@ -1,19 +1,18 @@
-export interface WorkerRequest {
+export interface WorkerRequest<Input> {
   id: number;
-  text: string;
-  html: boolean;
+  input: Input;
 }
 
 export interface WorkerResponse {
   id: number;
   /** null when the engine failed. */
-  translated: string | null;
+  output: string | null;
 }
 
 const IDLE_MS = 60_000;
 
-/** Runs the engine in a worker, and ends the worker when idle to free about 200 MB of memory. */
-export function createEngineClient(createWorker: () => Worker) {
+/** Runs an engine in a worker, and ends the worker when idle to free its memory (about 200 MB for translation). */
+export function createEngineClient<Input>(createWorker: () => Worker) {
   let worker: Worker | undefined;
   let nextId = 0;
   let idleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -23,7 +22,7 @@ export function createEngineClient(createWorker: () => Worker) {
     clearTimeout(idleTimer);
     worker?.terminate();
     worker = undefined;
-    for (const { reject } of pending.values()) reject(new Error('The translation engine stopped.'));
+    for (const { reject } of pending.values()) reject(new Error('The engine stopped.'));
     pending.clear();
   }
 
@@ -31,21 +30,21 @@ export function createEngineClient(createWorker: () => Worker) {
     const started = createWorker();
     started.onerror = stop;
     started.onmessage = ({ data }: MessageEvent<WorkerResponse>) => {
-      if (data.translated === null) return stop();
-      pending.get(data.id)?.resolve(data.translated);
+      if (data.output === null) return stop();
+      pending.get(data.id)?.resolve(data.output);
       pending.delete(data.id);
       if (pending.size === 0) idleTimer = setTimeout(stop, IDLE_MS);
     };
     return started;
   }
 
-  return function translate(text: string, html: boolean): Promise<string> {
+  return function run(input: Input): Promise<string> {
     clearTimeout(idleTimer);
     worker ??= start();
     const id = nextId++;
     const result = Promise.withResolvers<string>();
     pending.set(id, result);
-    worker.postMessage({ id, text, html } satisfies WorkerRequest);
+    worker.postMessage({ id, input } satisfies WorkerRequest<Input>);
     return result.promise;
   };
 }

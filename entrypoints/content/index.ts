@@ -5,14 +5,16 @@ import {
   type ContentScriptContext,
   type ShadowRootContentScriptUi,
 } from '#imports';
-import { sendMessage } from '@/utils/messages';
-import { getSelectionEnd, placeNearSelection } from '@/utils/position';
+import { onMessage, sendMessage } from '@/utils/messages';
+import { placeNearSelection, type Point } from '@/utils/position';
 import { DEFAULT_SPEECH_SETTINGS } from '@/utils/speech/provider';
 import { createSpeechSession } from '@/utils/speech/session';
 import { createWebSpeechProvider } from '@/utils/speech/web-speech';
 import { getReadableSelection, isSingleWord, type ReadableSelection } from '@/utils/selection';
-import { findSentence, readSurroundingText } from '@/utils/sentence';
+import { findSentence } from '@/utils/sentence';
+import type { WordInSentence } from '@/utils/translation/marking';
 import type { TranslationRequest, TranslationResult } from '@/utils/translation/translate-selection';
+import { createCaptureOverlay } from './capture';
 import { createCard } from './card';
 import { createPlayer } from './player';
 import { createToolbar } from './toolbar';
@@ -27,9 +29,11 @@ export default defineContentScript({
 
   main(ctx) {
     let ui: ShadowRootContentScriptUi<void> | undefined;
-    let cardRange: Range | undefined;
+    let cardSelection: ReadableSelection | undefined;
     let cardTextTop = 0;
     let isSelecting = false;
+    let lastPointer: Point | undefined;
+    let lastKey = '';
     let latestUpdate = 0;
     let timer: number | undefined;
 
@@ -41,59 +45,76 @@ export default defineContentScript({
     function hide() {
       latestUpdate++;
       clearTimeout(timer);
-      cardRange = undefined;
+      cardSelection = undefined;
       if (ui?.shadowHost.isConnected) ui.remove();
     }
 
-    function show(element: HTMLElement, range: Range) {
+    function show(element: HTMLElement, selection: ReadableSelection) {
       if (!ui) return;
       if (!ui.shadowHost.isConnected) ui.mount();
       ui.uiContainer.replaceChildren(element);
-      moveToSelection(element, range);
+      moveToSelection(element, selection);
     }
 
     async function update() {
       hide();
       const thisUpdate = latestUpdate;
-      if (!getReadableSelection(document)) return;
+      if (!getReadableSelection(document, lastPointer)) return;
       if (!(await sendMessage('isActive'))) return;
 
       ui ??= await createUi(ctx, 'reader-ui');
-      const selection = getReadableSelection(document);
+      const selection = getReadableSelection(document, lastPointer);
       if (thisUpdate !== latestUpdate || !selection) return;
-      show(createToolbar(selection.text, speech, (event) => openCard(selection, event)), selection.range);
+      show(createToolbar(selection.text, speech, (event) => openCard(selection, event)), selection);
     }
 
-    async function openCard(selection: ReadableSelection, event: MouseEvent) {
-      const { range } = selection;
+    async function openCard(selection: ReadableSelection, event: UIEvent) {
       const request = createRequest(selection);
       const card = createCard(request, speech, () => {
         if (!player.isPlaying()) speech.pause();
         hide();
-      });
+      }, selection.isFromImage ? openWord : undefined);
+      function openWord(word: WordInSentence, wordEvent: MouseEvent) {
+        void openCard({ text: word.word, getEnd: selection.getEnd, readSurroundings: () => word }, wordEvent);
+      }
       const thisUpdate = ++latestUpdate;
-      cardRange = range;
-      cardTextTop = getSelectionEnd(range).top;
-      show(card.element, range);
-      const isKeyboardClick = event.detail === 0;
-      if (isKeyboardClick) card.focus();
+      cardSelection = selection;
+      cardTextTop = selection.getEnd().top;
+      show(card.element, selection);
+      const isKeyboardClick = event.type === 'click' && event.detail === 0;
+      if (isKeyboardClick || event.type === 'keydown') card.focus();
 
       const result = await requestTranslation(request);
       if (thisUpdate !== latestUpdate) return;
       card.show(result);
-      moveToSelection(card.element, range);
+      moveToSelection(card.element, selection);
     }
+
+    /** Shows the captured tab as a still picture, and translates the text in the part the user picks. */
+    async function startCapture(image: string) {
+      hide();
+      const thisUpdate = latestUpdate;
+      ui ??= await createUi(ctx, 'reader-ui');
+      const overlay = await createCaptureOverlay(image, (text, box, event) => {
+        void openCard({ text, getEnd: () => box, isFromImage: true }, event);
+      });
+      if (thisUpdate !== latestUpdate) return;
+      ui.mount();
+      ui.uiContainer.replaceChildren(overlay);
+      overlay.focus();
+    }
+    ctx.onInvalidated(onMessage('startCapture', ({ data }) => void startCapture(data)));
 
     function scheduleUpdate() {
       clearTimeout(timer);
-      if (!isSelecting && !cardRange) timer = ctx.setTimeout(update, SELECTION_SETTLE_MS);
+      if (!isSelecting && !cardSelection) timer = ctx.setTimeout(update, SELECTION_SETTLE_MS);
     }
 
     /** The icons disappear on scroll, but an open card moves with its text. */
     function onScroll() {
       const card = ui?.uiContainer.firstElementChild;
-      if (!cardRange || !(card instanceof HTMLElement)) return hide();
-      const textTop = getSelectionEnd(cardRange).top;
+      if (!cardSelection || !(card instanceof HTMLElement)) return hide();
+      const textTop = cardSelection.getEnd().top;
       card.style.top = `${parseFloat(card.style.top) + textTop - cardTextTop}px`;
       cardTextTop = textTop;
     }
@@ -103,7 +124,9 @@ export default defineContentScript({
 
     ctx.addEventListener(document, 'selectionchange', () => {
       // With caret browsing on, Firefox clears the selection when focus moves to our UI.
-      if (document.activeElement !== ui?.shadowHost) scheduleUpdate();
+      if (document.activeElement === ui?.shadowHost) return;
+      // Tab selects all the text of the field it reaches, which nobody asked to translate.
+      if (lastKey !== 'Tab') scheduleUpdate();
     });
     ctx.addEventListener(window, 'scroll', onScroll, options);
     ctx.addEventListener(window, 'resize', hide, options);
@@ -111,6 +134,9 @@ export default defineContentScript({
       window,
       'keydown',
       (event) => {
+        lastKey = event.key;
+        lastPointer = undefined;
+        if (event.key === 'Tab') clearTimeout(timer);
         if (event.key !== 'Escape') return;
         // A long text only pauses, once nothing else is open, so its place is never lost.
         if (!player.isPlaying()) speech.stop();
@@ -138,6 +164,7 @@ export default defineContentScript({
       'pointerdown',
       (event) => {
         if (isOurs(event)) return;
+        lastKey = '';
         isSelecting = true;
         hide();
       },
@@ -147,9 +174,10 @@ export default defineContentScript({
       ctx.addEventListener(
         window,
         type,
-        () => {
+        (event) => {
           if (!isSelecting) return;
           isSelecting = false;
+          lastPointer = { x: event.clientX, y: event.clientY };
           scheduleUpdate();
         },
         options,
@@ -180,9 +208,9 @@ function createSpeech() {
   });
 }
 
-function createRequest({ text, range }: ReadableSelection): TranslationRequest {
-  if (!isSingleWord(text)) return { kind: 'phrase', text };
-  return { kind: 'word', ...findSentence(readSurroundingText(range)) };
+function createRequest({ text, readSurroundings }: ReadableSelection): TranslationRequest {
+  if (!isSingleWord(text) || !readSurroundings) return { kind: 'phrase', text };
+  return { kind: 'word', ...findSentence(readSurroundings()) };
 }
 
 async function requestTranslation(request: TranslationRequest): Promise<TranslationResult> {
@@ -193,8 +221,8 @@ async function requestTranslation(request: TranslationRequest): Promise<Translat
   }
 }
 
-function moveToSelection(element: HTMLElement, range: Range) {
-  const { left, top } = placeNearSelection(getSelectionEnd(range), element.getBoundingClientRect(), {
+function moveToSelection(element: HTMLElement, selection: ReadableSelection) {
+  const { left, top } = placeNearSelection(selection.getEnd(), element.getBoundingClientRect(), {
     width: document.documentElement.clientWidth,
     height: window.innerHeight,
   });

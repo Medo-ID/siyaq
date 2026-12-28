@@ -1,0 +1,11 @@
+@import '../../assets/theme.css';
+@import 'pdfjs-dist/legacy/web/pdf_viewer.css';
+
+:root {
+  color-scheme: light dark;
+}
+
+@utility action {
+  @apply cursor-pointer rounded-lg border border-line px-2.5 py-1 hover:bg-hover hover:text-accent;
+  @apply focus-visible:outline-2 focus-visible:outline-accent;
+}

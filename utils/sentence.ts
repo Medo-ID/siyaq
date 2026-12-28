@@ -63,7 +63,7 @@ export function readSurroundingText(range: Range): WordInSentence {
   let previousBlock: Element | undefined;
   while (walker.nextNode()) {
     const node = walker.currentNode;
-    if (node instanceof HTMLBRElement) addWhole(node, '\n');
+    if (node instanceof HTMLBRElement) addWhole(node, getPdfText(node) ? ' ' : '\n');
     if (!(node instanceof Text)) continue;
 
     const block = getBlock(node);
@@ -83,7 +83,14 @@ export function readSurroundingText(range: Range): WordInSentence {
   return parts;
 }
 
+/** The text of a PDF page drawn by pdf.js, which positions every line separately. */
+export function getPdfText(node: Node): Element | null {
+  return (node instanceof Element ? node : node.parentElement)?.closest('.textLayer') ?? null;
+}
+
 function getBlock(node: Node): Element {
+  const pdfText = getPdfText(node);
+  if (pdfText) return pdfText;
   let element = node instanceof Element ? node : node.parentElement!;
   while (element.parentElement && /^(?:inline|contents)/.test(getComputedStyle(element).display)) {
     element = element.parentElement;
