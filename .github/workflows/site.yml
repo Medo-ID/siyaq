@@ -1,7 +1,9 @@
-# Publishes the landing page in site/ to GitHub Pages, when started by hand from the Actions tab.
-# Start it only after Siyaq is on Firefox Add-ons and its link is in site/index.html.
+# Publishes the landing page in site/ to GitHub Pages when it changes on main.
 name: Site
 on:
+  push:
+    branches: [main]
+    paths: [site/**, .github/workflows/site.yml]
   workflow_dispatch:
 permissions:
   contents: read
