@@ -9,9 +9,19 @@ Siyaq (سياق, "context") is a browser extension for people who read English a
 - **Translate a word:** its meaning in that sentence, its literal meaning, and the full sentence in Arabic.
 - **Translate a sentence or phrase:** the original text and its Arabic translation.
 - **Listen:** normal speed or slow, with pause and resume. Longer text gets a small player, so you can listen to a whole article. Other audio in your browser gets quieter while it speaks.
-- **Read PDFs:** open one in Siyaq's reader from the popup, and select text as usual.
+- **Read an article aloud:** one click plays the page's main text, without menus, ads, or comments.
+- **Read PDFs:** they open in Siyaq's reader in the same tab, so you can select text as usual. You can turn this off.
 - **Capture text:** draw a box over an image or a paused video to read and translate the text in it.
-- **Control it:** turn it off everywhere or on one site, and set the speech rate.
+- **Control it:** turn it off everywhere or on one site, use only the keyboard, and choose the theme, text size, voice, and speech rate.
+
+| Shortcut | Action |
+|---|---|
+| `Alt+Q` | Turn Siyaq on or off |
+| `Alt+W` | Translate the selected text |
+| `Alt+L` | Listen to the selected text, or pause |
+| `Alt+R` | Read this article aloud |
+
+You can change them from Siyaq's settings.
 
 Translation runs on your device. There is no account, API key, or payment, and it works offline once installed.
 
@@ -37,6 +47,7 @@ Reload tabs that were already open.
 | Access to all websites | To notice when you select text, and to lower audio while speaking. This is broad, but selection can't be detected without it. |
 | `storage` | To save your settings on your device. |
 | `activeTab` | To show the current site's name in the popup, and to open its PDF or capture its text when you click those buttons. |
+| `webRequest`, `webRequestBlocking` (Firefox only) | To notice that a page you open is a PDF, and show it in Siyaq's reader. Nothing about your browsing is saved. |
 | `offscreen` (Chromium only) | To run the translation and text recognition engines in a hidden extension page. |
 
 ## Privacy
@@ -48,7 +59,7 @@ Selected text is translated on your device and is never saved. Text leaves your 
 - English to Arabic only, on desktop browsers.
 - The on-device model makes mistakes, mostly with idioms and words that have several meanings. Compare with the full sentence.
 - Browser pages, such as settings and extension stores, are off limits to extensions.
-- PDFs open in Siyaq's reader, not the browser's own viewer. Firefox can't open them from their web address: download the file, then drop it in the reader. PDFs with a password are not supported.
+- PDFs open in Siyaq's reader, not the browser's own viewer. For a PDF on your computer, use "Open a PDF" in the popup. PDFs with a password are not supported.
 - Captured text can contain reading mistakes, and protected video may come out black.
 - Password, payment-card, and one-time-code fields are always ignored.
 - Selections are limited to 5,000 characters.

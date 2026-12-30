@@ -22,7 +22,8 @@ Before a pull request, run the typecheck, the tests, and both builds. Manual che
 - `entrypoints/media.content.ts`: passes it the background's messages
 - `entrypoints/background.ts`: translation and coordination between tabs
 - `entrypoints/offscreen/`, `entrypoints/translation-worker.ts`, `entrypoints/ocr-worker.ts`: run the translation and text recognition engines
-- `entrypoints/popup/`: settings
+- `entrypoints/popup/`, `entrypoints/options/`: quick controls and the settings page
+- `utils/pdf-tabs.ts`, `utils/shortcuts.ts`, `utils/article.ts`: automatic PDFs, keyboard shortcuts, and finding a page's main text
 - `utils/`: shared code and tests
 - `assets/icon.svg`: source of the PNG icons in `public/icon/`
 

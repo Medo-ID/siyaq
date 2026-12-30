@@ -17,7 +17,7 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 
 ## Milestone 3: settings and popup
 
-- [ ] 3.1 On first install, both toggles are on, speech rate is 1.0×, and online voices are off.
+- [ ] 3.1 On first install, both toggles are on and the speech rate is 1.0×. In the settings, online voices are off.
 - [ ] 3.2 Turn off "Enabled on this site". Selecting text there shows no icons; another site still shows them.
 - [ ] 3.3 Turn off "Enabled everywhere". No site shows icons, and the site toggle is disabled.
 - [ ] 3.4 Turn both on again. Icons return on the next selection, without a page reload.
@@ -85,13 +85,24 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 
 ## PDFs and capture
 
-- [ ] 12.1 Chrome and Brave: open a PDF from a website, then choose "Read this PDF" in the popup. It opens in Siyaq's reader.
-- [ ] 12.2 Firefox: the same button explains how to download the file. Drop the file in the reader, and it opens.
+- [ ] 12.1 Click a link to a PDF. It opens in Siyaq's reader in the same tab, and Back returns to the page before.
+- [ ] 12.2 "Browser's viewer" shows the same PDF in the browser's own viewer. With "Open PDFs in Siyaq" off in the settings, PDFs always open there.
 - [ ] 12.3 In the reader, look up a word and a sentence that continues on the next line, listen, zoom, and scroll through a long PDF.
 - [ ] 12.4 Choose "Capture text" on a page with an image that contains English. Draw a box: the text and its translation appear.
 - [ ] 12.5 In that card, click a word. Its meaning in the sentence appears.
 - [ ] 12.6 Repeat 12.4 on a paused video with subtitles, and on a scanned PDF in the reader.
 - [ ] 12.7 In the capture view, Escape cancels, Enter reads everything, and an empty area says that no English text was found.
+
+## Frames, shortcuts, articles, and settings
+
+- [ ] 13.1 In a cloud notebook, select a word. The icons and card appear.
+- [ ] 13.2 `Alt+W` translates and `Alt+L` listens to the selection, then pauses. `Alt+Q` turns the icons off and shows "OFF" on Siyaq's toolbar icon; `Alt+W` still works.
+- [ ] 13.3 On a news or Wikipedia article, press `Alt+R` or choose "Read this article aloud". It starts at the title and skips menus, ads, and comments. `Alt+R` again pauses and continues.
+- [ ] 13.4 `Alt+R` on a page without an article, or in Arabic, says that no English article was found.
+- [ ] 13.5 In a PDF, "Read aloud" starts from the page on screen.
+- [ ] 13.6 In the settings, change the theme, text size, and voice. The next card and pronunciation use them.
+- [ ] 13.7 Turn off "Show icons when I select text". Only the shortcuts work.
+- [ ] 13.8 Turn Siyaq off for a site, then turn it on again from the list in the settings.
 
 ## Milestone 11: docs and release
 
