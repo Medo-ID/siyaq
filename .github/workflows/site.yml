@@ -1,5 +1,5 @@
 # Publishes the landing page in site/ to GitHub Pages, when started by hand from the Actions tab.
-# Start it only after Siyaq is in both stores and their links are in site/index.html.
+# Start it only after Siyaq is on Firefox Add-ons and its link is in site/index.html.
 name: Site
 on:
   workflow_dispatch:

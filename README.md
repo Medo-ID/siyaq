@@ -25,6 +25,14 @@ You can change them from Siyaq's settings.
 
 Translation runs on your device. There is no account, API key, or payment, and it works offline once installed.
 
+## What's next
+
+Translation is offline: a small model on your device does the work, so it can be wrong or clumsy, mostly with idioms, names, and long sentences. Improving it comes first. These are plans, without dates:
+
+- **Better translation:** our own English-Arabic model that still runs on your device, and an optional AI model through your own OpenRouter key.
+- **Your own voice:** listen in a voice that sounds like you, created on your device and only with your consent.
+- **More:** optional natural voices, more English accents, and technical terms explained by field.
+
 ## Install from source
 
 You need [Node.js](https://nodejs.org) 22.15 or later and [pnpm](https://pnpm.io). `pnpm install` also downloads the translation engine and model, and checks their checksums.

@@ -125,6 +125,18 @@ kbd { display: inline-block; padding: 1px 9px; border: 1px solid #c9cad3; border
 .notes { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 16px clamp(32px, 5vw, 64px); padding: 32px clamp(8px, 5vw, 64px) 0; text-align: left; font-size: 16px; }
 .notes b { color: var(--ink); font-weight: 600; }
 
+.next { display: grid; gap: 20px; }
+.next > h2 { margin-bottom: clamp(16px, 2.4vw, 36px); }
+.honest { display: grid; grid-template-columns: 1fr 1.7fr; gap: 12px clamp(32px, 5vw, 64px); padding: clamp(24px, 3vw, 40px); border-radius: 28px; text-align: left; }
+.honest h3 { font-size: 24px; }
+.plans { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; text-align: left; }
+.plans article { grid-column: span 2; display: grid; gap: 10px; align-content: start; padding: 28px; border-radius: 28px; }
+.plans article:nth-child(-n + 2) { grid-column: span 3; padding: clamp(24px, 3vw, 40px); }
+.plans article:nth-child(-n + 2) h3 { font-size: clamp(26px, 2.6vw, 34px); font-weight: 500; letter-spacing: -0.02em; }
+.plans .lead { background: linear-gradient(150deg, #1d4ed8, #4a78ee); box-shadow: 0 2px 4px rgb(29 78 216 / 0.1), 0 28px 60px rgb(29 78 216 / 0.24); }
+.plans .lead :is(h3, p) { color: #fff; }
+.small { justify-self: center; margin-top: 8px; font-size: 16px; }
+
 .get { display: grid; justify-items: center; gap: 28px; margin-top: clamp(72px, 10vw, 150px); padding-block: clamp(64px, 8vw, 110px); max-width: 1200px; width: calc(100% - 40px); border-radius: clamp(24px, 3vw, 40px); background: radial-gradient(60% 120% at 85% 110%, rgb(29 78 216 / 0.22), transparent), var(--glass); }
 .get p { color: #3f424e; }
 
@@ -139,7 +151,8 @@ footer span { margin-right: auto; }
 @media (max-width: 760px) {
   nav { grid-template-columns: 1fr auto; }
   nav div { display: none; }
-  .cards, .tiles, .features ul, .panel, .panel ul, .notes { grid-template-columns: minmax(0, 1fr); }
+  .plans article, .plans article:nth-child(-n + 2) { grid-column: 1 / -1; }
+  .cards, .tiles, .features ul, .honest, .panel, .panel ul, .notes { grid-template-columns: minmax(0, 1fr); }
   .cards article { height: auto; min-height: 170px; gap: 6px; }
   .cards .main { order: -1; height: auto; margin: 0 -6px -14px; }
   .cards article:last-child { padding-left: 28px; margin-top: -14px; }

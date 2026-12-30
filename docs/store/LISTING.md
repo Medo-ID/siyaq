@@ -36,7 +36,7 @@ Text and answers to paste into the Chrome Web Store and Firefox Add-ons (AMO). I
 >
 > GOOD TO KNOW
 > • English to Arabic only.
-> • The on-device model makes mistakes, mostly with idioms, names, and words with several meanings. Compare with the full sentence.
+> • Offline translation is done by a small model on your device. It can be wrong or clumsy, mostly with idioms, names, and long sentences. Compare with the full sentence. Better translation comes first in the next versions.
 > • Pronunciation uses the English voices on your device. Some systems, often Linux, have none.
 > • Selections are limited to 5,000 characters.
 > • Extensions can't run on browser settings pages or in extension stores.
@@ -86,5 +86,7 @@ Text and answers to paste into the Chrome Web Store and Firefox Add-ons (AMO). I
 > webRequest and webRequestBlocking: used only to check the content type of the page being opened, so a PDF can open in our reader page, where text can be selected and translated. Users can turn this off. Requests are not logged, stored, or sent anywhere.
 >
 > Access to all websites: needed to notice text selection on any page, to lower audio during speech, and to read a PDF from its address.
+>
+> Validator warnings: the innerHTML, Function, and dynamic import warnings come from two unmodified Mozilla libraries, Readability (`@mozilla/readability`) and PDF.js (`pdfjs-dist`). Our own code never uses innerHTML or eval.
 >
 > To test: select a word on any English page and click the first icon. No account is needed.
