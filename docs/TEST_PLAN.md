@@ -32,6 +32,7 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 - [ ] 4.4 Select text in a search box, a textarea, and a rich editor (e.g. an email draft). The icons appear, and a word shows its meaning in its sentence.
 - [ ] 4.4a Select text in a password field and a payment-card field. No icons appear.
 - [ ] 4.4b Move through a form with Tab. No icons appear, although the browser selects each field's text.
+- [ ] 4.4c In JupyterLab, look up a word in a text cell, a code cell, and an output, with the mouse and with Tab then Enter.
 - [ ] 4.5 Select only numbers, or only Arabic text. No icons appear.
 - [ ] 4.6 Select text at the right and bottom edges of the window. The icons stay fully visible.
 - [ ] 4.7 Reach the icons with Tab and activate one with Enter. The focus ring is visible.

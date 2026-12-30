@@ -155,10 +155,23 @@ export default defineContentScript({
         const firstButton = ui.uiContainer.querySelector('button');
         if (!firstButton) return;
         event.preventDefault();
+        // Apps such as Jupyter handle Tab themselves, and would take the focus back.
+        event.stopImmediatePropagation();
         firstButton.focus();
       },
       { capture: true },
     );
+    // Keys pressed on our buttons are not shortcuts for the page. The browser still activates the button.
+    for (const type of ['keydown', 'keypress', 'keyup'] as const) {
+      ctx.addEventListener(
+        window,
+        type,
+        (event) => {
+          if (isOurs(event) && event.composedPath()[0] instanceof HTMLButtonElement) event.stopImmediatePropagation();
+        },
+        options,
+      );
+    }
     ctx.addEventListener(
       window,
       'pointerdown',
