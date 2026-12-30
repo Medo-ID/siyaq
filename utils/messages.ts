@@ -1,9 +1,9 @@
 import { defineExtensionMessaging } from '@webext-core/messaging';
 import type { KeptPdf } from './pdf-tabs';
-import type { Look } from './settings';
-import type { SpeechSettings } from './speech/provider';
-import type { LocalModelInput } from './translation/local-model';
-import type { TranslationRequest, TranslationResult } from './translation/translate-selection';
+import type { Look } from '@/utils/settings/settings';
+import type { SpeechSettings } from '@/utils/speech/provider';
+import type { LocalModelInput } from '@/utils/translation/local-model';
+import type { TranslationRequest, TranslationResult } from '@/utils/translation/translate-selection';
 
 export interface ReaderSettings extends Look {
   showIcons: boolean;

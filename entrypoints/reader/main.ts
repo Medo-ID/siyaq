@@ -1,11 +1,11 @@
 import { browser } from '#imports';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { isMostlyEnglish, pdfPage } from '@/utils/article';
-import { joinLines } from '@/utils/lines';
-import { applyLook } from '@/utils/look';
+import { isMostlyEnglish, pdfPage } from '@/utils/text/article';
+import { joinLines } from '@/utils/text/lines';
+import { applyLook } from '@/utils/settings/appearance';
 import { sendMessage } from '@/utils/messages';
-import { getLook } from '@/utils/settings';
-import { getSiteHostname } from '@/utils/sites';
+import { getLook } from '@/utils/settings/settings';
+import { getSiteHostname } from '@/utils/settings/sites';
 
 const find = <T extends HTMLElement>(id: string) => document.querySelector<T>(`#${id}`)!;
 const container = find<HTMLDivElement>('container');

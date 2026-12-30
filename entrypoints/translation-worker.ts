@@ -1,5 +1,5 @@
 import { defineUnlistedScript } from '#imports';
-import type { WorkerRequest, WorkerResponse } from '@/utils/translation/engine-client';
+import type { WorkerRequest, WorkerResponse } from '@/utils/engines/worker-client';
 import type { LocalModelInput } from '@/utils/translation/local-model';
 import { createEngine, type LoadBergamot } from '@/utils/translation/engine';
 

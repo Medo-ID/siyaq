@@ -1,6 +1,6 @@
 import { browser } from '#imports';
 import { sendMessage } from './messages';
-import { globalEnabled } from './settings';
+import { globalEnabled } from '@/utils/settings/settings';
 
 /** Runs in the background. The key combinations are in `wxt.config.ts`, and users can change them. */
 export function registerCommands() {

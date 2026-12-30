@@ -1,6 +1,7 @@
 import { browser } from '#imports';
-import { sendMessage } from '../messages';
-import { createEngineClient } from './engine-client';
+import { sendMessage } from '@/utils/messages';
+import { ensureOffscreenPage } from '@/utils/engines/offscreen-page';
+import { createEngineClient } from '@/utils/engines/worker-client';
 
 export interface LocalModelInput {
   text: string;
@@ -8,22 +9,6 @@ export interface LocalModelInput {
 }
 
 export const createTranslationWorker = () => new Worker(browser.runtime.getURL('/translation-worker.js'));
-
-let opening: Promise<void> | undefined;
-
-/** Chrome's background cannot create workers, so a hidden page does it there. */
-export async function ensureOffscreenPage(): Promise<void> {
-  const pages = await browser.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
-  if (pages.length > 0) return;
-  opening ??= browser.offscreen
-    .createDocument({
-      url: '/offscreen.html',
-      reasons: ['WORKERS'],
-      justification: 'Runs the on-device translation and text recognition engines in workers.',
-    })
-    .finally(() => (opening = undefined));
-  await opening;
-}
 
 export function createLocalModelRunner(): (text: string, html: boolean) => Promise<string> {
   if (!browser.offscreen) {

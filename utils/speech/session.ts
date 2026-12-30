@@ -1,5 +1,5 @@
-import { SPEAKING_HEARTBEAT_MS } from '../media-lowering';
-import { getSpokenSentences } from '../sentence';
+import { SPEAKING_HEARTBEAT_MS } from '@/utils/audio/media-lowering';
+import { getSpokenSentences } from '@/utils/text/sentence';
 import { SLOW_RATE, type SpeechError, type SpeechProgress, type SpeechProvider, type SpeechSettings } from './provider';
 
 /** Past this many characters, going back repeats the current sentence instead of the one before. */

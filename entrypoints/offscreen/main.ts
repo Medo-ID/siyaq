@@ -1,7 +1,7 @@
-import { isCapturedImage } from '@/utils/captured-image';
+import { isCapturedImage } from '@/utils/ocr/captured-image';
 import { onMessage } from '@/utils/messages';
-import { createOcrWorker } from '@/utils/ocr';
-import { createEngineClient } from '@/utils/translation/engine-client';
+import { createOcrWorker } from '@/utils/ocr/recognize-text';
+import { createEngineClient } from '@/utils/engines/worker-client';
 import { createTranslationWorker, type LocalModelInput } from '@/utils/translation/local-model';
 
 const translate = createEngineClient<LocalModelInput>(createTranslationWorker);

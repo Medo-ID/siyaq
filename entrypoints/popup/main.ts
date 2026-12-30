@@ -1,8 +1,8 @@
 import { browser } from '#imports';
 import { sendMessage } from '@/utils/messages';
-import { applyLook } from '@/utils/look';
-import { getLook, getSpeechSettings, globalEnabled, isSiteEnabled, setSiteEnabled, speechRate } from '@/utils/settings';
-import { getSiteHostname, isPdfUrl } from '@/utils/sites';
+import { applyLook } from '@/utils/settings/appearance';
+import { getLook, getSpeechSettings, globalEnabled, isSiteEnabled, setSiteEnabled, speechRate } from '@/utils/settings/settings';
+import { getSiteHostname, isPdfUrl } from '@/utils/settings/sites';
 
 const UNREACHABLE = "Siyaq can't reach this page. If it was open before Siyaq was installed or updated, reload it.";
 

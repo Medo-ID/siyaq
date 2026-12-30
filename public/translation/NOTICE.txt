@@ -7,4 +7,4 @@ Public License 2.0: https://mozilla.org/MPL/2.0/
   Source: https://github.com/mozilla/translations
 
 They are unmodified. Exact download locations and checksums are in
-scripts/download-translation-engine.mjs in this project's repository.
+scripts/download-engines.mjs in this project's repository.

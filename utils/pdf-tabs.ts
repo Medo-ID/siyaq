@@ -1,7 +1,7 @@
 import { browser } from '#imports';
 import { onMessage } from './messages';
-import { isActiveOn, openPdfs } from './settings';
-import { getSiteHostname, isPdfResponse } from './sites';
+import { isActiveOn, openPdfs } from '@/utils/settings/settings';
+import { getSiteHostname, isPdfResponse } from '@/utils/settings/sites';
 
 export interface KeptPdf {
   url: string;

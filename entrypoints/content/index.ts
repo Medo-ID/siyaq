@@ -5,24 +5,24 @@ import {
   type ContentScriptContext,
   type ShadowRootContentScriptUi,
 } from '#imports';
-import { pdfPage, readArticle } from '@/utils/article';
-import { applyLook } from '@/utils/look';
+import { pdfPage, readArticle } from '@/utils/text/article';
+import { applyLook } from '@/utils/settings/appearance';
 import { onMessage, sendMessage, type ReaderSettings, type SelectionCommand } from '@/utils/messages';
-import { placeNearSelection, type Point } from '@/utils/position';
+import { placeNearSelection, type Point } from '@/utils/selection/position';
 import { DEFAULT_SPEECH_SETTINGS } from '@/utils/speech/provider';
 import { createSpeechSession } from '@/utils/speech/session';
 import { createWebSpeechProvider } from '@/utils/speech/web-speech';
-import { getReadableSelection, isSingleWord, type ReadableSelection } from '@/utils/selection';
-import { findSentence } from '@/utils/sentence';
+import { getReadableSelection, isSingleWord, type ReadableSelection } from '@/utils/selection/readable-selection';
+import { findSentence } from '@/utils/text/sentence';
 import type { WordInSentence } from '@/utils/translation/marking';
 import type { TranslationRequest, TranslationResult } from '@/utils/translation/translate-selection';
 import { createCaptureOverlay } from './capture';
-import { createCard } from './card';
-import { createNotice } from './notice';
+import { createCard } from './ui/card';
+import { createNotice } from './ui/notice';
 import { openPdfInReader } from './pdf';
-import { createPlayer } from './player';
-import { SPEECH_ERRORS } from './speech-controls';
-import { createToolbar } from './toolbar';
+import { createPlayer } from './ui/player';
+import { SPEECH_ERRORS } from './ui/speech-controls';
+import { createToolbar } from './ui/toolbar';
 
 const SELECTION_SETTLE_MS = 150;
 const NOTICE_MS = 5000;

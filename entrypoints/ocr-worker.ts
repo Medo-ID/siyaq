@@ -1,6 +1,6 @@
 import { defineUnlistedScript } from '#imports';
-import { decodeCapturedImage } from '@/utils/captured-image';
-import type { WorkerRequest, WorkerResponse } from '@/utils/translation/engine-client';
+import { decodeCapturedImage } from '@/utils/ocr/captured-image';
+import type { WorkerRequest, WorkerResponse } from '@/utils/engines/worker-client';
 
 interface TesseractApi {
   Init(folder: string, language: string, engineMode: number): number;

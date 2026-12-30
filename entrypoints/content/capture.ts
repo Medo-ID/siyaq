@@ -1,7 +1,7 @@
-import { decodeCapturedImage } from '@/utils/captured-image';
+import { decodeCapturedImage } from '@/utils/ocr/captured-image';
 import { sendMessage } from '@/utils/messages';
-import { hasEnglishLetters } from '@/utils/selection';
-import { el } from './dom';
+import { hasEnglishLetters } from '@/utils/selection/readable-selection';
+import { el } from './ui/dom';
 
 type OnText = (text: string, box: DOMRect, event: UIEvent) => void;
 

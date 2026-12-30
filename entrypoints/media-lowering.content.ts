@@ -1,5 +1,5 @@
 import { defineContentScript } from '#imports';
-import { createMediaLowering, LOWER_EVENT, RESTORE_EVENT } from '@/utils/media-lowering';
+import { createMediaLowering, LOWER_EVENT, RESTORE_EVENT } from '@/utils/audio/media-lowering';
 
 /**
  * Runs in the page's own world, so it can reach the page's players. It has no access to the extension

@@ -1,12 +1,12 @@
 import { browser, defineBackground, type Browser } from '#imports';
-import { isCapturedImage } from '@/utils/captured-image';
-import { createLoweringRelay } from '@/utils/lowering-relay';
+import { isCapturedImage } from '@/utils/ocr/captured-image';
+import { createLoweringRelay } from '@/utils/audio/lowering-relay';
 import { onMessage, sendMessage } from '@/utils/messages';
-import { createOcrRunner } from '@/utils/ocr';
+import { createOcrRunner } from '@/utils/ocr/recognize-text';
 import { registerPdfTabs } from '@/utils/pdf-tabs';
-import { getLook, getSpeechSettings, globalEnabled, isActiveOn, showIcons } from '@/utils/settings';
+import { getLook, getSpeechSettings, globalEnabled, isActiveOn, showIcons } from '@/utils/settings/settings';
 import { registerCommands } from '@/utils/shortcuts';
-import { getSiteHostname } from '@/utils/sites';
+import { getSiteHostname } from '@/utils/settings/sites';
 import { createLocalModelRunner } from '@/utils/translation/local-model';
 import { createLocalProvider } from '@/utils/translation/local-provider';
 import { createSelectionTranslator, parseTranslationRequest } from '@/utils/translation/translate-selection';

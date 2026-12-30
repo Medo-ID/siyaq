@@ -1,4 +1,4 @@
-import { getSpokenSentences } from '../sentence';
+import { getSpokenSentences } from '@/utils/text/sentence';
 import type { SpeechOutcome, SpeechProvider } from './provider';
 import { loadVoices, pickVoice } from './voices';
 

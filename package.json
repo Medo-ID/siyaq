@@ -13,7 +13,7 @@
     "zip:firefox": "wxt zip -b firefox",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "postinstall": "node scripts/download-translation-engine.mjs && wxt prepare"
+    "postinstall": "node scripts/download-engines.mjs && wxt prepare"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

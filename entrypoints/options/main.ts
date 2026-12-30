@@ -1,5 +1,5 @@
 import { browser } from '#imports';
-import { applyLook } from '@/utils/look';
+import { applyLook } from '@/utils/settings/appearance';
 import {
   allowOnlineVoices,
   disabledSites,
@@ -13,7 +13,7 @@ import {
   THEMES,
   voiceName,
   type TextSize,
-} from '@/utils/settings';
+} from '@/utils/settings/settings';
 import { isEnglish, loadVoices } from '@/utils/speech/voices';
 
 const find = <T extends HTMLElement>(id: string) => document.querySelector<T>(`#${id}`)!;
