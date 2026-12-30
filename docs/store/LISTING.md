@@ -43,7 +43,7 @@ Text and answers to paste into the Chrome Web Store and Firefox Add-ons (AMO). I
 >
 > Source code and help: https://github.com/Medo-ID/siyaq
 
-**Website:** https://github.com/Medo-ID/siyaq (change it to https://medo-id.github.io/siyaq/ once the landing page is public)
+**Website:** https://github.com/Medo-ID/siyaq (change it to https://siyaq.medo-id.com/ once the landing page is public)
 **Support:** https://github.com/Medo-ID/siyaq/issues
 **Privacy policy:** https://github.com/Medo-ID/siyaq/blob/main/PRIVACY.md
 
@@ -51,7 +51,7 @@ Text and answers to paste into the Chrome Web Store and Firefox Add-ons (AMO). I
 
 **Package:** `.output/siyaq-1.0.0-chrome.zip` (from `pnpm zip`)
 **Language:** English
-**Images:** `screenshot-1.png` to `screenshot-5.png` (1280×800), `promo-small.png` (440×280), `promo-marquee.png` (1400×560, optional), and `public/icon/128.png`. The video must be a YouTube link.
+**Images:** `screenshot-1.png` to `screenshot-5.png` (1280×800), `promo-small.png` (440×280), `promo-marquee.png` (1400×560, optional), and `icon-128.png`. The video must be a YouTube link.
 
 **Single purpose:**
 
@@ -75,7 +75,7 @@ Text and answers to paste into the Chrome Web Store and Firefox Add-ons (AMO). I
 **Package:** `.output/siyaq-1.0.0-firefox.zip` (from `pnpm zip:firefox`)
 **Source code:** `.output/siyaq-1.0.0-sources.zip`. It is required, because the code is bundled.
 **License:** MIT
-**Images:** the same five screenshots.
+**Images:** the same five screenshots, and `icon-128.png` as the icon.
 
 **Notes for reviewers:**
 
