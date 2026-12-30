@@ -48,6 +48,18 @@ async function isReady({ name, sha256 }) {
   return data !== null && hash(data) === sha256;
 }
 
+const ATTEMPTS = 3;
+
+/** A dropped connection should not fail the whole install. */
+async function downloadWithRetry(file, attempt = 1) {
+  try {
+    await download(file);
+  } catch (error) {
+    if (attempt === ATTEMPTS) throw error;
+    await downloadWithRetry(file, attempt + 1);
+  }
+}
+
 async function download({ name, url, sha256 }) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${name}: download failed with status ${response.status}`);
@@ -61,6 +73,6 @@ async function download({ name, url, sha256 }) {
 await Promise.all(['translation/', 'ocr/'].map((folder) => mkdir(new URL(folder, OUTPUT), { recursive: true })));
 await Promise.all(
   FILES.map(async (file) => {
-    if (!(await isReady(file))) await download(file);
+    if (!(await isReady(file))) await downloadWithRetry(file);
   }),
 );

@@ -1,4 +1,6 @@
-@import 'tailwindcss';
+/* Only our own code decides which styles are built, so every copy of the project gives the same result. */
+@import 'tailwindcss' source(none);
+@source '../entrypoints';
 
 @utility light-colors {
   --surface: #ffffff;
