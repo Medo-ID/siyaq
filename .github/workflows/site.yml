@@ -11,6 +11,8 @@ permissions:
   id-token: write
 concurrency:
   group: pages
+  # A new publish replaces one that is still waiting or stuck.
+  cancel-in-progress: true
 jobs:
   deploy:
     runs-on: ubuntu-latest
