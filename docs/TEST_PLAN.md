@@ -87,6 +87,7 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 
 - [ ] 12.1 Click a link to a PDF. It opens in Siyaq's reader in the same tab, and Back returns to the page before.
 - [ ] 12.2 "Browser's viewer" shows the same PDF in the browser's own viewer. With "Open PDFs in Siyaq" off in the settings, PDFs always open there.
+- [ ] 12.2b PDF text and pictures are as sharp as in the browser's own viewer, also after zooming. Links have no colored frames. The toolbar slides away on scrolling down, and returns on scrolling up or pointing at the top.
 - [ ] 12.3 In the reader, look up a word and a sentence that continues on the next line, listen, zoom, and scroll through a long PDF.
 - [ ] 12.4 Choose "Capture text" on a page with an image that contains English. Draw a box: the text and its translation appear.
 - [ ] 12.5 In that card, click a word. Its meaning in the sentence appears.

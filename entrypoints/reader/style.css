@@ -1,2 +1,34 @@
 @import '../../assets/page.css';
 @import 'pdfjs-dist/legacy/web/pdf_viewer.css';
+
+/* Tailwind counts borders in an element's size. The viewer doesn't, so its pages would shrink and blur. */
+@layer base {
+  .pdfViewer,
+  .pdfViewer *,
+  .pdfViewer ::before,
+  .pdfViewer ::after {
+    box-sizing: content-box;
+  }
+}
+
+.pdfViewer {
+  --page-border: none;
+  --page-margin: 0 auto 12px;
+  /* Room for the toolbar, which lies over the page. */
+  padding-top: 60px;
+}
+
+.pdfViewer .page {
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
+/* The colored frames that LaTeX puts around links. The links still work, and show themselves when pointed at. */
+.pdfViewer .annotationLayer .linkAnnotation {
+  border: none !important;
+}
+
+.pdfViewer .annotationLayer .linkAnnotation > a:hover {
+  background: var(--accent);
+  opacity: 0.15;
+  box-shadow: none;
+}

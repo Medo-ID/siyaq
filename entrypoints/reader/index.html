@@ -7,8 +7,8 @@
     <link rel="icon" href="/icon/32.png" />
     <link rel="stylesheet" href="./style.css" />
   </head>
-  <body class="flex h-screen flex-col bg-surface font-sans text-sm text-ink">
-    <header class="flex items-center gap-3 border-b border-line px-4 py-2">
+  <body class="h-screen overflow-hidden bg-surface font-sans text-sm text-ink">
+    <header id="toolbar" class="absolute inset-x-0 top-0 z-10 flex items-center gap-3 border-b border-line bg-surface px-4 py-1.5 transition-transform focus-within:translate-y-0 motion-reduce:transition-none">
       <img src="/icon/48.png" alt="" class="size-6" />
       <h1 id="title" class="min-w-0 flex-1 truncate font-semibold">Siyaq PDF reader</h1>
       <span id="page" class="text-muted"></span>
@@ -21,7 +21,7 @@
       <button id="open" type="button" class="action">Open a file</button>
       <input id="file" type="file" accept="application/pdf,.pdf" class="hidden" />
     </header>
-    <main class="relative min-h-0 flex-1">
+    <main class="relative h-full bg-hover">
       <div id="container" class="absolute inset-0 overflow-auto" tabindex="0">
         <div id="viewer" class="pdfViewer"></div>
       </div>

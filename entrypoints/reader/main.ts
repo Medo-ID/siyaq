@@ -27,24 +27,37 @@ const { EventBus, PDFLinkService, PDFViewer } = await import('pdfjs-dist/legacy/
 
 const eventBus = new EventBus();
 const linkService = new PDFLinkService({ eventBus, externalLinkTarget: 2 });
-const viewer = new PDFViewer({ container, eventBus, linkService });
+// Selected text gets the browser's normal highlight, as on any page.
+const viewer = new PDFViewer({ container, eventBus, linkService, enableSelectionRendering: false });
 linkService.setViewer(viewer);
 
 let loading: ReturnType<typeof pdfjs.getDocument> | undefined;
 
-async function open(data: ArrayBuffer | Uint8Array, name: string) {
+type Source = { data: ArrayBuffer | Uint8Array } | { url: string; withCredentials: true };
+
+async function open(source: Source, name: string) {
   await loading?.destroy();
-  loading = pdfjs.getDocument({ data, standardFontDataUrl: '/pdf/standard_fonts/', wasmUrl: '/pdf/wasm/' });
+  loading = pdfjs.getDocument({
+    ...source,
+    standardFontDataUrl: '/pdf/standard_fonts/',
+    wasmUrl: '/pdf/wasm/',
+    // Draws pages on the graphics card, as Firefox's own viewer does.
+    enableHWA: true,
+  });
   try {
     const pdf = await loading.promise;
     linkService.setDocument(pdf);
     viewer.setDocument(pdf);
     message.hidden = true;
     find('listen').hidden = false;
+    // Another file can still be dropped here, or opened from the popup.
+    find('open').hidden = true;
     document.title = name;
     find('title').textContent = name;
   } catch (error) {
-    const isLocked = error instanceof Error && error.name === 'PasswordException';
+    const name = error instanceof Error ? error.name : '';
+    if (name === 'ResponseException') throw error;
+    const isLocked = name === 'PasswordException';
     showMessage(isLocked ? 'PDFs with a password are not supported yet.' : 'This file could not be opened as a PDF.');
   }
 }
@@ -58,7 +71,9 @@ async function openUrl(url: string) {
   showMessage('Opening…');
   try {
     const name = decodeURIComponent(new URL(url).pathname.split('/').at(-1) || 'PDF');
-    await open((await takeKeptPdf(url)) ?? (await download(url)), name);
+    // Firefox lets this page read the address itself, so the first page can show while the rest arrives.
+    if (import.meta.env.BROWSER === 'firefox') await open({ url, withCredentials: true }, name);
+    else await open({ data: (await takeKeptPdf(url)) ?? (await download(url)) }, name);
     sessionStorage.removeItem(url);
   } catch {
     // In Chrome, only the PDF's own tab can read it. Going back there once hands us the file again, such as after a reload.
@@ -100,18 +115,33 @@ async function readPdf(): Promise<string | null> {
 pdfPage.siyaqReadPdf = readPdf;
 
 async function openFile(file: File | undefined) {
-  if (file) await open(await file.arrayBuffer(), file.name);
+  if (file) await open({ data: await file.arrayBuffer() }, file.name);
 }
 
 const showPage = () => (find('page').textContent = `${viewer.currentPageNumber} / ${viewer.pagesCount}`);
 eventBus.on('pagesinit', () => {
-  viewer.currentScaleValue = 'page-width';
-  if (viewer.currentScale > 1.5) viewer.currentScale = 1.5;
+  // The same size as the browser's own viewer.
+  viewer.currentScaleValue = 'auto';
   // A link can point to a page, such as `#page=5`.
   if (location.hash) linkService.setHash(location.hash.slice(1));
+  else container.scrollTop = 0;
   showPage();
 });
 eventBus.on('pagechanging', showPage);
+
+/** The toolbar slides away while reading on, and comes back on scrolling up or pointing at the top. */
+const toolbar = find('toolbar');
+const showToolbar = (isShown: boolean) => toolbar.classList.toggle('-translate-y-full', !isShown);
+let lastTop = 0;
+container.addEventListener('scroll', () => {
+  const top = container.scrollTop;
+  if (Math.abs(top - lastTop) < 8) return;
+  showToolbar(top < lastTop || top < toolbar.offsetHeight);
+  lastTop = top;
+});
+window.addEventListener('pointermove', ({ clientY }) => {
+  if (clientY < toolbar.offsetHeight / 2) showToolbar(true);
+});
 
 find('zoom-in').addEventListener('click', () => viewer.increaseScale());
 find('zoom-out').addEventListener('click', () => viewer.decreaseScale());
