@@ -126,8 +126,7 @@
       <section class="get glass" id="get">
         <h2>Free, for your browser</h2>
         <div class="buttons">
-          <!-- Before publishing this page, add the store's address as the href. -->
-          <a class="pill big">Add to Firefox</a>
+          <a class="pill big light" id="firefox">Firefox: in review</a>
           <span class="pill big light">Chrome: coming soon</span>
         </div>
         <p>For Firefox on desktop, and browsers built on it, such as Zen.</p>
@@ -146,6 +145,17 @@
     <footer><span>Siyaq. PDF shown: U.S. Geological Survey, Fact Sheet 2019-3023.</span><a href="https://github.com/Medo-ID/siyaq/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/Medo-ID/siyaq/blob/main/LICENSE">MIT license</a></footer>
 
     <script>
+      // Change this to true once Mozilla approves Siyaq. The button then becomes a link.
+      const FIREFOX_IS_LIVE = false;
+      const FIREFOX_URL = 'https://addons.mozilla.org/firefox/addon/siyaq/';
+
+      if (FIREFOX_IS_LIVE) {
+        const button = document.getElementById('firefox');
+        button.href = FIREFOX_URL;
+        button.textContent = 'Add to Firefox';
+        button.classList.remove('light');
+      }
+
       // The demo has no visible controls, so a click pauses it and plays it again.
       const player = document.querySelector('.player');
       const video = player.querySelector('video');
