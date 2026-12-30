@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Siyaq: Arabic translation, right where you read</title>
+    <meta name="description" content="A free, open-source browser extension. Select English text to read it in Arabic and hear it, without leaving the page. Translation runs on your device." />
+    <meta property="og:title" content="Siyaq: Arabic translation, right where you read" />
+    <meta property="og:description" content="Select English text to read it in Arabic and hear it, without leaving the page. Free, open source, and on your device." />
+    <meta property="og:image" content="https://medo-id.github.io/siyaq/social.png" />
+    <link rel="icon" href="icon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="blue">
+      <nav>
+        <a class="logo" href="#top" id="top"><img src="icon.png" alt="" width="36" height="36" /> Siyaq</a>
+        <a href="#pages">Where it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="https://github.com/Medo-ID/siyaq">GitHub</a>
+      </nav>
+      <div class="hero">
+        <h1>Arabic translation, right where you read</h1>
+        <div>
+          <p lang="ar" dir="rtl" class="arabic">افهم الكلمة في سياقها، دون أن تغادر الصفحة.</p>
+          <p>Select English text in your browser to read it in Arabic and hear it spoken. No account, no API key, no payment.</p>
+          <a class="button" href="#install">Install Siyaq</a>
+        </div>
+      </div>
+      <video src="siyaq-demo.webm" poster="poster.jpg" width="1920" height="1080" muted loop playsinline controls preload="metadata" aria-label="Silent demo: translating a word, a sentence, a PDF, and the text in a picture, and playing an article aloud."></video>
+    </header>
+
+    <main>
+      <section class="meaning">
+        <h2>The meaning in this sentence, not just in the dictionary</h2>
+        <blockquote>Every morning, a fisherman sits on the <mark>bank</mark> of the river to repair his nets.</blockquote>
+        <dl>
+          <div class="main"><dt>In this sentence</dt><dd lang="ar" dir="rtl">ضفة</dd><dd class="note">The side of a river</dd></div>
+          <div><dt>Literal meaning</dt><dd lang="ar" dir="rtl">البنك</dd><dd class="note">A place that keeps money</dd></div>
+          <div><dt>Full sentence</dt><dd lang="ar" dir="rtl" class="sentence">كل صباح يجلس صياد على ضفة النهر لإصلاح شباكه.</dd></div>
+        </dl>
+        <p class="small">Siyaq shows all three together. This is its real output for this sentence.</p>
+      </section>
+
+      <section class="pages" id="pages">
+        <h2>It works in the places you already read</h2>
+        <figure class="wide">
+          <img src="pdf.jpg" alt="A word translated in a PDF." width="1400" height="998" loading="lazy" />
+          <figcaption><h3>PDFs</h3><p>A PDF link opens in the same tab, in Siyaq's reader. Select and translate as on any page. The file is never uploaded.</p></figcaption>
+        </figure>
+        <figure>
+          <img src="picture.jpg" alt="The text on a sign in a picture, translated." width="1400" height="626" loading="lazy" />
+          <figcaption><h3>Pictures and paused video</h3><p>Choose "Capture text" and draw a box. The text is recognized on your device, then translated.</p></figcaption>
+        </figure>
+        <figure>
+          <img src="player.jpg" alt="The audio player at the bottom of an article." width="1400" height="700" loading="lazy" />
+          <figcaption><h3>Whole articles, aloud</h3><p>One click reads the main text from the title to the end, without menus, ads, or comments. Other audio in your browser gets quieter meanwhile.</p></figcaption>
+        </figure>
+        <p>It also works in text fields, email drafts, and cloud notebooks. Password, payment-card, and one-time-code fields are always ignored.</p>
+      </section>
+
+      <section class="keys">
+        <h2>Keep the icons, or only use the keyboard</h2>
+        <ul>
+          <li><span><kbd>Alt</kbd> <kbd>W</kbd></span> Translate the selected text</li>
+          <li><span><kbd>Alt</kbd> <kbd>L</kbd></span> Listen to it, or pause</li>
+          <li><span><kbd>Alt</kbd> <kbd>R</kbd></span> Read this article aloud</li>
+          <li><span><kbd>Alt</kbd> <kbd>Q</kbd></span> Turn Siyaq on or off</li>
+        </ul>
+        <p>You can change the keys, theme, text size, voice, and speech rate in the settings.</p>
+      </section>
+
+      <section class="blue facts" id="privacy">
+        <h2>Your reading stays yours</h2>
+        <div>
+          <h3>On your device</h3>
+          <p>The translation engine comes with the extension and works offline. There is no server, account, or tracking.</p>
+          <p>Text can leave your device only if you turn on online voices, which are off by default. <a href="https://github.com/Medo-ID/siyaq/blob/main/PRIVACY.md">Read the privacy page</a></p>
+        </div>
+        <div>
+          <h3>Honest about mistakes</h3>
+          <p>A small model that runs on your computer gets some things wrong, mostly idioms, names, and words with several meanings. That is why the full sentence is always shown beside a word.</p>
+          <p>Extensions can't run on browser settings pages or in extension stores, and protected video can't be captured.</p>
+        </div>
+      </section>
+
+      <section class="install" id="install">
+        <h2>Install it from source today</h2>
+        <p>Siyaq is being prepared for the Chrome Web Store and Firefox Add-ons. Until then, build it with <a href="https://nodejs.org">Node.js</a> 22.15 or later and <a href="https://pnpm.io">pnpm</a>:</p>
+        <pre><code>git clone https://github.com/Medo-ID/siyaq.git
+cd siyaq
+pnpm install
+pnpm build          # Chrome, Brave, and other Chromium browsers
+pnpm build:firefox  # Firefox</code></pre>
+        <p>Then <a href="https://github.com/Medo-ID/siyaq#install-from-source">load it in your browser</a>.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Siyaq (سياق) means "context". It is free and open source under the MIT license.</p>
+      <p><a href="https://github.com/Medo-ID/siyaq">Source code</a> <a href="https://github.com/Medo-ID/siyaq/issues">Report a problem</a> <a href="https://github.com/Medo-ID/siyaq/blob/main/PRIVACY.md">Privacy</a></p>
+    </footer>
+    <script>
+      const video = document.querySelector('video');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.play().catch(() => {});
+    </script>
+  </body>
+</html>
