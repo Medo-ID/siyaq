@@ -28,8 +28,15 @@ web-ext.config.ts
 # Secrets
 .env*
 
-# Downloaded by scripts/download-translation-engine.mjs
+# Downloaded by scripts/download-engines.mjs
 public/translation/*
 public/ocr/*
 !public/ocr/NOTICE.txt
 !public/translation/NOTICE.txt
+
+# Personal working files: release notes, store texts, and AI assistant instructions
+/docs/TEST_PLAN.md
+/docs/store/
+/INSTRUCTIONS.md
+/CLAUDE.md
+/.claude/

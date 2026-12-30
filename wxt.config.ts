@@ -55,7 +55,7 @@ export default defineConfig({
     },
   }),
   // Not needed to build the extension.
-  zip: { excludeSources: ['site/**', 'docs/store/**'] },
+  zip: { excludeSources: ['site/**', 'docs/**', 'INSTRUCTIONS.md', 'CLAUDE.md'] },
   hooks: {
     'build:publicAssets': (wxt, files) => {
       files.push(...LIBRARY_FILES.map(([source, relativeDest]) => ({ absoluteSrc: `${wxt.config.root}/${source}`, relativeDest })));
