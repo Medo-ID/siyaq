@@ -43,7 +43,7 @@ Text and answers to paste into the Chrome Web Store and Firefox Add-ons (AMO). I
 >
 > Source code and help: https://github.com/Medo-ID/siyaq
 
-**Website:** https://medo-id.github.io/siyaq/
+**Website:** https://github.com/Medo-ID/siyaq (change it to https://medo-id.github.io/siyaq/ once the landing page is public)
 **Support:** https://github.com/Medo-ID/siyaq/issues
 **Privacy policy:** https://github.com/Medo-ID/siyaq/blob/main/PRIVACY.md
 
