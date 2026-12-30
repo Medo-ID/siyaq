@@ -17,7 +17,7 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 
 ## Milestone 3: settings and popup
 
-- [ ] 3.1 On first install, both toggles are on and the speech rate is 1.0×. In the settings, online voices are off.
+- [ ] 3.1 On first install, both toggles are on and speech rate is 1.0×. On the settings page, online voices are off.
 - [ ] 3.2 Turn off "Enabled on this site". Selecting text there shows no icons; another site still shows them.
 - [ ] 3.3 Turn off "Enabled everywhere". No site shows icons, and the site toggle is disabled.
 - [ ] 3.4 Turn both on again. Icons return on the next selection, without a page reload.
