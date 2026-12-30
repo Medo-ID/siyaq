@@ -116,4 +116,4 @@ Results so far (30 December 2026):
 
 - [ ] 11.1 Follow the README's install steps exactly, on a fresh copy. They work with no extra step.
 - [ ] 11.2 Read PRIVACY.md. Every statement matches what you saw.
-- [ ] 11.3 Run `pnpm zip` and `pnpm zip:firefox`. Both succeed.
+- [x] 11.3 Run `pnpm zip` and `pnpm zip:firefox`. Both succeed. (Auto: version 1.0.0, about 32 MB each.)

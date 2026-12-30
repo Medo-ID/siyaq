@@ -2,7 +2,7 @@
 
 Siyaq (سياق, "context") is a browser extension for people who read English and think in Arabic. Select a word or sentence on a web page, in a text field, or in a PDF to get its Arabic translation and hear it, without leaving the page.
 
-<!-- TODO: add a screenshot -->
+![The word "bank" translated in its sentence: the riverbank, not the financial bank.](docs/store/images/screenshot-1.png)
 
 ## What it does
 
