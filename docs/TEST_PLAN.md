@@ -3,6 +3,13 @@
 One end-to-end pass, done after all milestones. Each finished milestone adds its section here.
 Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]` for pass, or write what happened.
 
+Results so far (30 December 2026):
+
+- `[x]` passed, `[~]` partly tested, `[ ]` not recorded yet. The note says what was tested.
+- **Zen:** tested by hand by the maintainer in Zen, a Firefox-based browser.
+- **Auto:** tested by a script in Firefox 157 or Chromium, without a screen or real voices.
+- Not tested in Brave with this version.
+
 ## Setup
 
 1. Run `pnpm install`, `pnpm build`, and `pnpm build:firefox`.
@@ -29,10 +36,10 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 - [ ] 4.1 Select a word, then a sentence. Two icons appear near the end of the selection; nothing is translated or spoken.
 - [ ] 4.2 Icons disappear on scroll, on Escape, and on a click elsewhere.
 - [ ] 4.3 With icons visible, Ctrl+C still copies the selected page text.
-- [ ] 4.4 Select text in a search box, a textarea, and a rich editor (e.g. an email draft). The icons appear, and a word shows its meaning in its sentence.
-- [ ] 4.4a Select text in a password field and a payment-card field. No icons appear.
-- [ ] 4.4b Move through a form with Tab. No icons appear, although the browser selects each field's text.
-- [ ] 4.4c In JupyterLab, look up a word in a text cell, a code cell, and an output, with the mouse and with Tab then Enter.
+- [x] 4.4 Select text in a search box, a textarea, and a rich editor (e.g. an email draft). The icons appear, and a word shows its meaning in its sentence. (Auto: Firefox and Chromium.)
+- [x] 4.4a Select text in a password field and a payment-card field. No icons appear. (Auto: Firefox and Chromium.)
+- [x] 4.4b Move through a form with Tab. No icons appear, although the browser selects each field's text. (Auto: Firefox.)
+- [x] 4.4c In JupyterLab, look up a word in a text cell, a code cell, and an output, with the mouse and with Tab then Enter. (Auto: Firefox.)
 - [ ] 4.5 Select only numbers, or only Arabic text. No icons appear.
 - [ ] 4.6 Select text at the right and bottom edges of the window. The icons stay fully visible.
 - [ ] 4.7 Reach the icons with Tab and activate one with Enter. The focus ring is visible.
@@ -41,7 +48,7 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 
 - [x] 5.1 Turn off the network, select one word, and click Translate. A translation still appears.
 - [ ] 5.2 Word card: the original sentence with the word in bold, then "In this sentence", "Literal meaning", and "Full sentence".
-- [ ] 5.3 Try "bank" in "We sat on the bank of the river." The contextual meaning is about a river, not money. If it is wrong, note it: some errors are expected from the local model.
+- [x] 5.3 Try "bank" in "We sat on the bank of the river." The contextual meaning is about a river, not money. If it is wrong, note it: some errors are expected from the local model. (Auto: Chromium gives "على ضفة".)
 - [ ] 5.4 Sentence card: only the original text and its Arabic translation.
 - [ ] 5.5 Arabic reads right to left, with punctuation on the correct side.
 - [ ] 5.6 Copy shows "Copied", and pasting gives the main Arabic text.
@@ -50,7 +57,7 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 - [ ] 5.9 Translate about 20 different selections in a row. It stays fast and never gets stuck.
 - [x] 5.10 Note the extension's memory in the browser's task manager, wait two minutes, and check that it dropped by about 200 MB. (Measured in Firefox 157: 658 MB with the model loaded, 395 MB after about 70 seconds idle.)
 - [ ] 5.11 Test a site with a strict security policy (e.g. github.com). The card works and looks right.
-- [ ] 5.12 Check the card in both light and dark mode.
+- [~] 5.12 Check the card in both light and dark mode. (Zen: dark card is easy to read. Auto: both themes in Chromium.)
 
 ## Milestone 6: pronunciation and audio
 
@@ -77,7 +84,7 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 
 - [ ] 10.1 The Siyaq icon shows in the browser toolbar and on the extensions page, and is clear at small size.
 - [ ] 10.2 Look at the icons, card, and popup in light and dark mode. All text is easy to read, including over a photo or a page with the opposite theme.
-- [ ] 10.3 Keyboard only: select text with Shift+arrows (turn on caret browsing with F7), press Tab, then Enter. Focus goes straight to our icons, then to the card. Escape closes it.
+- [x] 10.3 Keyboard only: select text with Shift+arrows (turn on caret browsing with F7), press Tab, then Enter. Focus goes straight to our icons, then to the card. Escape closes it. (Auto: Firefox, after a fix. Not retried by hand since.)
 - [ ] 10.4 With no icons showing, Tab moves through the page's links as usual.
 - [ ] 10.5 Turn on "reduce motion" in the system settings. The card appears without movement.
 - [ ] 10.6 Translate a long paragraph. The Arabic is visible without scrolling, the original text scrolls in its own small area with a visible scrollbar that can be dragged, and the buttons stay at the top. The scrollbar looks the same in every browser.
@@ -85,24 +92,24 @@ Run every step in Chrome, Firefox, and Brave unless it says otherwise. Mark `[x]
 
 ## PDFs and capture
 
-- [ ] 12.1 Click a link to a PDF. It opens in Siyaq's reader in the same tab, and Back returns to the page before.
-- [ ] 12.2 "Browser's viewer" shows the same PDF in the browser's own viewer. With "Open PDFs in Siyaq" off in the settings, PDFs always open there.
-- [ ] 12.2b PDF text and pictures are as sharp as in the browser's own viewer, also after zooming. Links have no colored frames. The toolbar slides away on scrolling down, and returns on scrolling up or pointing at the top.
-- [ ] 12.3 In the reader, look up a word and a sentence that continues on the next line, listen, zoom, and scroll through a long PDF.
-- [ ] 12.4 Choose "Capture text" on a page with an image that contains English. Draw a box: the text and its translation appear.
+- [x] 12.1 Click a link to a PDF. It opens in Siyaq's reader in the same tab, and Back returns to the page before. (Zen. Auto: Firefox and Chromium.)
+- [~] 12.2 "Browser's viewer" shows the same PDF in the browser's own viewer. With "Open PDFs in Siyaq" off in the settings, PDFs always open there. (Auto: the button works in Chromium. The setting is not tested.)
+- [x] 12.2b PDF text and pictures are as sharp as in the browser's own viewer, also after zooming. Links have no colored frames. The toolbar slides away on scrolling down, and returns on scrolling up or pointing at the top. (Zen. Auto: sharpness in Firefox and Chromium; frames and toolbar in Firefox.)
+- [~] 12.3 In the reader, look up a word and a sentence that continues on the next line, listen, zoom, and scroll through a long PDF. (Zen: looking up a word. Auto: selecting across lines and zooming in Firefox. Listening is not recorded.)
+- [x] 12.4 Choose "Capture text" on a page with an image that contains English. Draw a box: the text and its translation appear. (Zen. Auto: Firefox and Chromium.)
 - [ ] 12.5 In that card, click a word. Its meaning in the sentence appears.
 - [ ] 12.6 Repeat 12.4 on a paused video with subtitles, and on a scanned PDF in the reader.
 - [ ] 12.7 In the capture view, Escape cancels, Enter reads everything, and an empty area says that no English text was found.
 
 ## Frames, shortcuts, articles, and settings
 
-- [ ] 13.1 In a cloud notebook, select a word. The icons and card appear.
-- [ ] 13.2 `Alt+W` translates and `Alt+L` listens to the selection, then pauses. `Alt+Q` turns the icons off and shows "OFF" on Siyaq's toolbar icon; `Alt+W` still works.
-- [ ] 13.3 On a news or Wikipedia article, press `Alt+R` or choose "Read this article aloud". It starts at the title and skips menus, ads, and comments. `Alt+R` again pauses and continues.
+- [x] 13.1 In a cloud notebook, select a word. The icons and card appear. (Zen, in a cloud notebook. Auto: embedded frames in Firefox and Chromium.)
+- [x] 13.2 `Alt+W` translates and `Alt+L` listens to the selection, then pauses. `Alt+Q` turns the icons off and shows "OFF" on Siyaq's toolbar icon; `Alt+W` still works. (Zen. Auto: toggle and translate in Firefox.)
+- [x] 13.3 On a news or Wikipedia article, press `Alt+R` or choose "Read this article aloud". It starts at the title and skips menus, ads, and comments. `Alt+R` again pauses and continues. (Zen, with a real voice. Auto: content and pause in Chromium, with a fake voice.)
 - [ ] 13.4 `Alt+R` on a page without an article, or in Arabic, says that no English article was found.
 - [ ] 13.5 In a PDF, "Read aloud" starts from the page on screen.
-- [ ] 13.6 In the settings, change the theme, text size, and voice. The next card and pronunciation use them.
-- [ ] 13.7 Turn off "Show icons when I select text". Only the shortcuts work.
+- [~] 13.6 In the settings, change the theme, text size, and voice. The next card and pronunciation use them. (Zen: dark theme. Text size and voice are not recorded.)
+- [x] 13.7 Turn off "Show icons when I select text". Only the shortcuts work. (Auto: Firefox.)
 - [ ] 13.8 Turn Siyaq off for a site, then turn it on again from the list in the settings.
 
 ## Milestone 11: docs and release
