@@ -36,21 +36,24 @@
       <section class="meaning" aria-labelledby="meaning-title">
         <p id="meaning-title" class="sentence">Every morning, a fisherman sits on the <mark>bank</mark> of the river.</p>
         <div class="cards">
-          <article><h2>Literal meaning</h2><p lang="ar" dir="rtl">البنك</p><small>Where money is kept</small></article>
+          <article class="glass"><h2>Literal meaning</h2><p lang="ar" dir="rtl">البنك</p><small>Where money is kept</small></article>
           <article class="main"><h2>In this sentence</h2><p lang="ar" dir="rtl">ضفة</p><small>The side of a river</small></article>
-          <article><h2>Full sentence</h2><p lang="ar" dir="rtl" class="long">كل صباح يجلس صياد على ضفة النهر.</p></article>
+          <article class="glass"><h2>Full sentence</h2><p lang="ar" dir="rtl" class="long">كل صباح يجلس صياد على ضفة النهر.</p></article>
         </div>
       </section>
 
       <section class="demo" id="demo">
         <h2>One selection. One click.</h2>
-        <video src="siyaq-demo.webm" poster="poster.jpg" width="1920" height="1080" muted loop playsinline controls preload="metadata" aria-label="Silent demo: translating a word, a sentence, a PDF, and the text in a picture, and playing an article aloud."></video>
+        <button class="player" type="button" aria-label="Pause the demo">
+          <video src="siyaq-demo.webm" poster="poster.jpg" width="1920" height="1080" autoplay muted loop playsinline></video>
+        </button>
+        <p class="sr-only">Silent demo: translating a word, a sentence, a word in a PDF, and the text in a picture, and playing an article aloud.</p>
       </section>
 
       <section class="focus">
         <div class="panes" aria-hidden="true">
           <figure><img src="page.jpg" alt="" width="940" height="1280" /><b lang="ar" dir="rtl">الميناء الهادئ</b></figure>
-          <figure><img src="sheet.jpg" alt="" width="940" height="1280" /><b lang="ar" dir="rtl">ضفة</b></figure>
+          <figure><img src="sheet.jpg" alt="" width="940" height="1280" /><b lang="ar" dir="rtl">البركان</b></figure>
         </div>
         <h2>No second tab.<br />No lost place.</h2>
         <p>Switching to a translator breaks your focus. Siyaq (سياق) means "context", and it keeps you in it.</p>
@@ -59,9 +62,9 @@
       <section class="features" id="features">
         <h2>Wherever the English is</h2>
         <div class="tiles">
-          <article><img src="pdf.jpg" alt="A word translated in a PDF." width="1000" height="868" loading="lazy" /><h3>PDFs</h3><p>They open in Siyaq's reader, in the same tab. Select as on any page.</p></article>
-          <article><img src="picture.jpg" alt="The text on a sign in a picture, translated." width="1000" height="868" loading="lazy" /><h3>Pictures and paused video</h3><p>Draw a box around the text to read and translate it.</p></article>
-          <article><img src="player.jpg" alt="The audio player at the bottom of an article." width="1000" height="868" loading="lazy" /><h3>Whole articles, aloud</h3><p>Listen from the title to the end, without menus, ads, or comments.</p></article>
+          <article class="glass"><img src="pdf.jpg" alt="A word translated in a US Geological Survey fact sheet about volcanoes." width="1000" height="868" loading="lazy" /><h3>PDFs</h3><p>They open in Siyaq's reader, in the same tab. Select as on any page.</p></article>
+          <article class="glass"><img src="picture.jpg" alt="The text on a sign in a picture, translated." width="1000" height="868" loading="lazy" /><h3>Pictures and paused video</h3><p>Draw a box around the text to read and translate it.</p></article>
+          <article class="glass"><img src="player.jpg" alt="The audio player at the bottom of an article." width="1000" height="868" loading="lazy" /><h3>Whole articles, aloud</h3><p>Listen from the title to the end, without menus, ads, or comments.</p></article>
         </div>
         <ul>
           <li><h3>Notebooks and text fields</h3><p>It works in cloud notebooks, drafts, and forms, and ignores password and card fields.</p></li>
@@ -71,13 +74,32 @@
       </section>
 
       <section class="privacy" id="privacy">
-        <h2>What you read stays with you</h2>
-        <p>Translation runs on your device and works offline. There is no account and no tracking.</p>
-        <p class="note">Text leaves your device only if you turn on online voices. They are off by default. <a href="https://github.com/Medo-ID/siyaq/blob/main/PRIVACY.md">Privacy details</a></p>
-        <p class="note">An on-device model can make mistakes, mostly with idioms and names, so a word always comes with its full sentence.</p>
+        <div class="panel glass">
+          <div class="claim">
+            <h2>What you read stays with you</h2>
+            <p>The translator lives inside the extension, on your own computer.</p>
+            <a href="https://github.com/Medo-ID/siyaq/blob/main/PRIVACY.md">Privacy details</a>
+          </div>
+          <div class="device" aria-hidden="true">
+            <i></i>
+            <p>He <mark>survived</mark> two more explosions.</p>
+            <img src="icon.png" alt="" width="44" height="44" />
+            <p lang="ar" dir="rtl">نجا</p>
+            <small>Your computer</small>
+          </div>
+          <ul>
+            <li><h3>Works offline</h3><p>No connection needed to translate.</p></li>
+            <li><h3>No account</h3><p>Nothing to sign up for, and no key to paste.</p></li>
+            <li><h3>No tracking</h3><p>What you select is never saved.</p></li>
+          </ul>
+        </div>
+        <div class="notes">
+          <p><b>Online voices</b> are off by default. If you turn them on, the text you listen to may go to the voice's provider.</p>
+          <p><b>It can be wrong,</b> mostly with idioms and names. That is why a word always comes with its full sentence.</p>
+        </div>
       </section>
 
-      <section class="get" id="get">
+      <section class="get glass" id="get">
         <h2>Free, for your browser</h2>
         <div class="buttons">
           <!-- Before publishing this page, add each store's address as the href. -->
@@ -97,11 +119,16 @@
       </section>
     </main>
 
-    <footer><span>Siyaq</span><a href="https://github.com/Medo-ID/siyaq/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/Medo-ID/siyaq/blob/main/LICENSE">MIT license</a></footer>
+    <footer><span>Siyaq. PDF shown: U.S. Geological Survey, Fact Sheet 2019-3023.</span><a href="https://github.com/Medo-ID/siyaq/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/Medo-ID/siyaq/blob/main/LICENSE">MIT license</a></footer>
 
     <script>
-      const video = document.querySelector('video');
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.play().catch(() => {});
+      // The demo has no visible controls, so a click pauses it and plays it again.
+      const player = document.querySelector('.player');
+      const video = player.querySelector('video');
+      player.addEventListener('click', () => (video.paused ? video.play() : video.pause()));
+      const label = () => (player.ariaLabel = video.paused ? 'Play the demo' : 'Pause the demo');
+      video.addEventListener('play', label);
+      video.addEventListener('pause', label);
     </script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 # Store listing
 
-Text and answers to paste into the Chrome Web Store and Firefox Add-ons (AMO). Images are in `images/`, and the demo video is `site/siyaq-demo.webm`.
+Text and answers to paste into the Chrome Web Store and Firefox Add-ons (AMO). Images are in `images/`, and the demo video is `site/siyaq-demo.webm`. The PDF shown in them is Fact Sheet 2019-3023 by the U.S. Geological Survey, which is in the public domain. Its logo is kept out of the picture, because only USGS may use it.
 
 ## Both stores
 
