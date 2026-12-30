@@ -48,8 +48,8 @@ export default defineConfig({
         : undefined,
     browser_specific_settings: {
       gecko: {
-        // Temporary: replace before the first Firefox release.
-        id: 'siyaq@extension.invalid',
+        // Never change this: Firefox uses it to recognize updates.
+        id: 'siyaq@medo-id.github.io',
         data_collection_permissions: { required: ['none'] },
       },
     },

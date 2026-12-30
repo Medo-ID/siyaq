@@ -1,6 +1,6 @@
 {
   "name": "siyaq",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Inline pronunciation and Arabic translation for English text on any web page.",
   "type": "module",
