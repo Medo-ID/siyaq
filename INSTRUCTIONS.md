@@ -72,7 +72,9 @@ Keep the design open to these, but do not scaffold them.
 
 ### PDFs
 
-- Browsers keep extensions out of their built-in PDF viewers, so the popup opens the PDF in Siyaq's own reader page (`pdfjs-dist`), where selection works as on any page.
+- Browsers keep extensions out of their built-in PDF viewers, so a PDF opens in the same tab in Siyaq's own reader page (`pdfjs-dist`), where selection works as on any page. No extra click.
+- Users can turn this off, or switch one PDF to the browser's own viewer.
+- Firefox needs `webRequest`, `webRequestBlocking`, and website access for this (approved 30 December 2026). Use them only to check the type of the page being opened. Chrome's version does not need or ask for them.
 - The file is read in the browser and never uploaded.
 
 ### Images and video
@@ -80,6 +82,22 @@ Keep the design open to these, but do not scaffold them.
 - "Capture text" in the popup freezes the visible tab. The user draws a box, and the text inside is recognized on the device (`tesseract.js-core`), then translated in the normal card.
 - Each recognized word can be clicked to see its meaning in its sentence.
 - Never capture without that click, and never save or send the image. Protected video may come out black.
+
+### Frames
+
+- Selection works in embedded frames too, such as cloud notebooks. A frame follows the settings of the site in the address bar.
+
+### Keyboard shortcuts
+
+- Turn Siyaq on or off, translate the selection, listen or pause, and read the article. Users can change the keys.
+- Translate and Listen also work while the icons are off, because the user asked.
+- Never use Alt+Shift by default: Windows uses it to switch the keyboard language.
+
+### Reading an article aloud
+
+- One click or shortcut plays the main text of the page, from its title to its end, in the player (`@mozilla/readability`, on the device).
+- Skip menus, ads, comments, code, data tables, footnote marks, and closing link lists. In a PDF, start from the page on screen.
+- If there is no English article, say so.
 
 ### Card for a single word
 
@@ -216,7 +234,11 @@ The settings interface supports:
 - MyMemory opt-in.
 - Chirp 3 configuration.
 - Optional passkey lock.
-- Normal speech rate.
+- Normal speech rate and English voice.
+- Icons on selection, automatic PDFs, theme, and translation text size.
+- The list of sites where Siyaq is off, and the keyboard shortcuts.
+
+The popup holds what people change often. Everything else is on the settings page (`entrypoints/options/`).
 
 Rules:
 
@@ -261,7 +283,7 @@ Rules:
 - **Permissions**: request the minimum.
   - Content scripts need to run on pages to detect selections. Document this trade-off in the README.
   - Request host access for an online provider at runtime, when the user enables it, if feasible.
-  - No `tabs`, `history`, `cookies`, or `webRequest` permission unless I approve it.
+  - No `tabs`, `history`, or `cookies` permission unless I approve it. `webRequest` is approved for Firefox PDFs only (section 4).
 - **Network**: user text may only be sent to a provider the user has explicitly enabled and consented to. Make these calls from the background context, never from content scripts.
 - **Credentials** (the user's own API keys):
   - The user adds a key once. It stays saved until they delete it or remove the extension. Never ask for it again each session, and do not add a password or authenticator-app codes.
