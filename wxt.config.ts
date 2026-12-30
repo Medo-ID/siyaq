@@ -22,9 +22,25 @@ const LIBRARY_FILES: [string, string][] = [
 ];
 
 export default defineConfig({
-  manifest: ({ manifestVersion }) => ({
+  manifest: ({ manifestVersion, browser }) => ({
     name: 'Siyaq',
-    permissions: ['storage', 'activeTab', ...(manifestVersion === 3 ? ['offscreen'] : [])],
+    permissions: [
+      'storage',
+      'activeTab',
+      ...(manifestVersion === 3 ? ['offscreen'] : []),
+      // Firefox keeps extensions out of its PDF viewer, so PDFs must be noticed before it opens.
+      ...(browser === 'firefox' ? ['webRequest', 'webRequestBlocking', '*://*/*'] : []),
+    ],
+    // Lets a PDF tab move to our reader page.
+    web_accessible_resources:
+      manifestVersion === 3 ? [{ resources: ['reader.html'], matches: ['*://*/*'] }] : ['reader.html'],
+    commands: {
+      // Not Alt+Shift, which switches the keyboard language on Windows.
+      toggle: { suggested_key: { default: 'Alt+Q' }, description: 'Turn Siyaq on or off' },
+      translate: { suggested_key: { default: 'Alt+W' }, description: 'Translate the selected text' },
+      listen: { suggested_key: { default: 'Alt+L' }, description: 'Listen to the selected text, or pause' },
+      'read-article': { suggested_key: { default: 'Alt+R' }, description: 'Read this article aloud' },
+    },
     // Lets the bundled translation engine (WebAssembly) run.
     content_security_policy:
       manifestVersion === 3

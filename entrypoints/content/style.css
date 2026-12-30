@@ -1,16 +1,34 @@
 @import '../../assets/theme.css';
 
 /* The tone limits how dark or bright the blurred page can get, which keeps text at 4.5:1 or more. */
-:root {
+@utility light-acrylic {
   --tint: 50%;
   --backdrop-tone: contrast(0.4) brightness(1.7);
 }
 
+@utility dark-acrylic {
+  --tint: 40%;
+  --backdrop-tone: contrast(0.8) brightness(0.5);
+}
+
+:root,
+.theme-light {
+  @apply light-acrylic;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
-    --tint: 40%;
-    --backdrop-tone: contrast(0.8) brightness(0.5);
+    @apply dark-acrylic;
   }
+}
+
+.theme-dark {
+  @apply dark-acrylic;
+}
+
+/* The text size from the settings. */
+@utility reading-size {
+  zoom: var(--reading-zoom, 1);
 }
 
 @utility acrylic {

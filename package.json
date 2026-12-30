@@ -24,6 +24,7 @@
     "wxt": "^0.21.5"
   },
   "dependencies": {
+    "@mozilla/readability": "^0.6.0",
     "@webext-core/messaging": "^4.0.2",
     "pdfjs-dist": "^6.5.438",
     "tesseract.js-core": "^7.0.0"

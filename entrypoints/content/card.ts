@@ -20,7 +20,7 @@ export function createCard(request: TranslationRequest, speech: SpeechSession, o
 
   const copySlot = el('div', 'flex flex-1 items-center');
   const actions = el('div', 'flex shrink-0 gap-0.5 p-1.5', ...buttons, copySlot, close);
-  const result = el('div', 'flex flex-col gap-3', createLoading());
+  const result = el('div', 'reading-size flex flex-col gap-3', createLoading());
   result.ariaLive = 'polite';
 
   // A long selection scrolls on its own, so the Arabic below it is visible right away.
@@ -28,7 +28,7 @@ export function createCard(request: TranslationRequest, speech: SpeechSession, o
   const original = createOriginal(request, onWord);
   const card = el(
     'div',
-    'acrylic appear fixed z-[2147483647] flex max-h-96 w-80 max-w-[calc(100vw-16px)] flex-col rounded-xl font-sans text-sm text-ink',
+    'acrylic appear fixed z-[2147483647] flex max-h-[min(24rem,calc(100vh-16px))] w-80 max-w-[calc(100vw-16px)] flex-col rounded-xl font-sans text-sm text-ink',
     actions,
     ...(isPhrase ? [createScrollArea(original, 'mb-3 shrink-0')] : []),
     createScrollArea(el('div', 'flex min-h-0 flex-col gap-3 px-4 pb-4', message, ...(isPhrase ? [] : [original]), result), 'min-h-0'),
@@ -142,6 +142,19 @@ async function copyText(text: string): Promise<boolean> {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    return false;
+    return copyByCommand(text);
   }
+}
+
+/** Chrome blocks the clipboard API in frames from another site, but not the older copy command. */
+function copyByCommand(text: string): boolean {
+  const onCopy = (event: ClipboardEvent) => {
+    event.clipboardData?.setData('text/plain', text);
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  document.addEventListener('copy', onCopy, { capture: true });
+  const copied = document.execCommand('copy');
+  document.removeEventListener('copy', onCopy, { capture: true });
+  return copied;
 }

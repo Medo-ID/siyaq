@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pickVoice, type VoiceLike } from './voices';
 
-const voice = (lang: string, localService = true): VoiceLike => ({ lang, localService });
+const voice = (lang: string, localService = true, name = ''): VoiceLike => ({ lang, localService, name });
 
 describe('pickVoice', () => {
   it('prefers on-device US English', () => {
@@ -20,6 +20,15 @@ describe('pickVoice', () => {
     const online = voice('en-US', false);
     expect(pickVoice([online], false)).toEqual({ kind: 'online-only' });
     expect(pickVoice([online], true)).toEqual({ kind: 'voice', voice: online });
+  });
+
+  it('uses the chosen voice, unless it is gone, online, or not English', () => {
+    const us = voice('en-US');
+    const chosen = voice('en-GB', true, 'Daniel');
+    expect(pickVoice([us, chosen], false, 'Daniel')).toEqual({ kind: 'voice', voice: chosen });
+    expect(pickVoice([us], false, 'Daniel')).toEqual({ kind: 'voice', voice: us });
+    expect(pickVoice([us, voice('en-GB', false, 'Daniel')], false, 'Daniel')).toEqual({ kind: 'voice', voice: us });
+    expect(pickVoice([us, voice('fr-FR', true, 'Daniel')], false, 'Daniel')).toEqual({ kind: 'voice', voice: us });
   });
 
   it('reports when there is no English voice', () => {

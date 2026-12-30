@@ -37,6 +37,8 @@ export function createPlayer(speech: SpeechSession, createUi: () => Promise<Shad
   });
 
   return {
+    /** What the player shows, playing or paused. */
+    text: () => shown?.text,
     isPlaying: () => shown !== undefined && speech.getState(shown.text) === 'playing',
     isTarget: (event: Event) => ui !== undefined && event.target === ui.shadowHost,
   };

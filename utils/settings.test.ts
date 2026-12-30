@@ -45,7 +45,7 @@ describe('speech settings', () => {
   });
 
   it('defaults to normal speed and on-device voices only', async () => {
-    expect(await getSpeechSettings()).toEqual({ rate: 1, allowOnlineVoices: false });
+    expect(await getSpeechSettings()).toEqual({ rate: 1, allowOnlineVoices: false, voiceName: '' });
   });
 
   it('keeps a stored rate within the allowed range', async () => {

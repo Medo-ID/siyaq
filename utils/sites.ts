@@ -12,6 +12,10 @@ export function isPdfUrl(url: string | undefined): boolean {
   return /\.pdf$/i.test(pathname) || /\/pdf\/[^/]+$/i.test(pathname);
 }
 
+export function isPdfResponse(contentType: string, disposition: string): boolean {
+  return /^application\/(?:x-)?pdf\b/i.test(contentType) && !/^attachment\b/i.test(disposition);
+}
+
 export function withSiteEnabled(
   disabledSites: string[],
   hostname: string,

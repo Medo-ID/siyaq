@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="manifest.open_in_tab" content="true" />
+    <title>Siyaq settings</title>
+    <link rel="icon" href="/icon/32.png" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body class="bg-surface font-sans text-sm text-ink">
+    <main class="mx-auto flex max-w-xl flex-col gap-8 px-4 py-10">
+      <header class="flex items-center gap-3">
+        <img src="/icon/48.png" alt="" class="size-8" />
+        <h1 class="text-xl font-semibold">Siyaq settings</h1>
+      </header>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="text-base font-semibold">Reading</h2>
+        <label class="flex items-center justify-between gap-4">
+          <span>
+            Show icons when I select text
+            <span class="block text-xs text-muted">Turn this off to use only the keyboard shortcuts.</span>
+          </span>
+          <input id="show-icons" type="checkbox" role="switch" class="switch" />
+        </label>
+        <label class="flex items-center justify-between gap-4">
+          <span>
+            Open PDFs in Siyaq
+            <span class="block text-xs text-muted">Text can't be selected for translation in the browser's own viewer.</span>
+          </span>
+          <input id="open-pdfs" type="checkbox" role="switch" class="switch" />
+        </label>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="text-base font-semibold">Look</h2>
+        <label class="flex items-center justify-between gap-4">
+          Theme
+          <select id="theme" class="field">
+            <option value="auto">Same as the system</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <label class="flex items-center justify-between gap-4">
+          Translation text size
+          <select id="text-size" class="field">
+            <option value="small">Small</option>
+            <option value="normal">Normal</option>
+            <option value="large">Large</option>
+            <option value="largest">Largest</option>
+          </select>
+        </label>
+        <p id="sample" class="rounded-xl border border-line p-4 font-arabic text-lg" lang="ar" dir="rtl">جلسنا على ضفة النهر.</p>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="text-base font-semibold">Voice</h2>
+        <label class="flex items-center justify-between gap-4">
+          English voice
+          <select id="voice" class="field min-w-0 max-w-72"></select>
+        </label>
+        <label class="flex items-center justify-between gap-4">
+          <span>
+            Allow online voices
+            <span class="block text-xs text-muted">
+              Online voices may send the text you pronounce to a remote speech service.
+            </span>
+          </span>
+          <input id="online-voices" type="checkbox" role="switch" class="switch" />
+        </label>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="text-base font-semibold">Keyboard shortcuts</h2>
+          <button id="change-shortcuts" type="button" class="action">Change</button>
+        </div>
+        <dl id="shortcuts" class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2"></dl>
+        <p id="shortcuts-help" role="status" class="text-xs text-muted" hidden></p>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="text-base font-semibold">Sites where Siyaq is off</h2>
+        <ul id="sites" class="flex flex-col gap-2"></ul>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

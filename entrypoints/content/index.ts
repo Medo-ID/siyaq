@@ -5,7 +5,9 @@ import {
   type ContentScriptContext,
   type ShadowRootContentScriptUi,
 } from '#imports';
-import { onMessage, sendMessage } from '@/utils/messages';
+import { pdfPage, readArticle } from '@/utils/article';
+import { applyLook } from '@/utils/look';
+import { onMessage, sendMessage, type ReaderSettings, type SelectionCommand } from '@/utils/messages';
 import { placeNearSelection, type Point } from '@/utils/position';
 import { DEFAULT_SPEECH_SETTINGS } from '@/utils/speech/provider';
 import { createSpeechSession } from '@/utils/speech/session';
@@ -16,18 +18,28 @@ import type { WordInSentence } from '@/utils/translation/marking';
 import type { TranslationRequest, TranslationResult } from '@/utils/translation/translate-selection';
 import { createCaptureOverlay } from './capture';
 import { createCard } from './card';
+import { createNotice } from './notice';
+import { openPdfInReader } from './pdf';
 import { createPlayer } from './player';
+import { SPEECH_ERRORS } from './speech-controls';
 import { createToolbar } from './toolbar';
 
 const SELECTION_SETTLE_MS = 150;
+const NOTICE_MS = 5000;
 
 export default defineContentScript({
   matches: ['*://*/*'],
+  // Also frames, such as notebooks and lessons that a site embeds from another address.
+  allFrames: true,
+  matchAboutBlank: true,
+  matchOriginAsFallback: true,
   // Listen before the page does, so it cannot block our Escape key handling.
   runAt: 'document_start',
   cssInjectionMode: 'ui',
 
   main(ctx) {
+    const isMainFrame = window === window.top;
+    if (isMainFrame && document.contentType === 'application/pdf') void openPdfInReader().catch(() => {});
     let ui: ShadowRootContentScriptUi<void> | undefined;
     let cardSelection: ReadableSelection | undefined;
     let cardTextTop = 0;
@@ -38,7 +50,11 @@ export default defineContentScript({
     let timer: number | undefined;
 
     const speech = createSpeech();
-    const player = createPlayer(speech, () => createUi(ctx, 'reader-player'));
+    const player = createPlayer(speech, async () => {
+      const playerUi = await createUi(ctx, 'reader-player');
+      applyLook(playerUi.uiContainer, await loadSettings());
+      return playerUi;
+    });
     const isOurs = (event: Event) => event.target === ui?.shadowHost || player.isTarget(event);
     ctx.onInvalidated(speech.stop);
 
@@ -56,33 +72,39 @@ export default defineContentScript({
       moveToSelection(element, selection);
     }
 
+    async function prepareUi(settings: ReaderSettings) {
+      ui ??= await createUi(ctx, 'reader-ui');
+      applyLook(ui.uiContainer, settings);
+      return ui;
+    }
+
     async function update() {
       hide();
       const thisUpdate = latestUpdate;
       if (!getReadableSelection(document, lastPointer)) return;
-      if (!(await sendMessage('isActive'))) return;
+      const settings = await loadSettings();
+      if (!settings.showIcons) return;
 
-      ui ??= await createUi(ctx, 'reader-ui');
+      await prepareUi(settings);
       const selection = getReadableSelection(document, lastPointer);
       if (thisUpdate !== latestUpdate || !selection) return;
-      show(createToolbar(selection.text, speech, (event) => openCard(selection, event)), selection);
+      show(createToolbar(selection.text, speech, ({ detail }) => openCard(selection, detail === 0)), selection);
     }
 
-    async function openCard(selection: ReadableSelection, event: UIEvent) {
+    async function openCard(selection: ReadableSelection, isByKeyboard: boolean) {
       const request = createRequest(selection);
       const card = createCard(request, speech, () => {
         if (!player.isPlaying()) speech.pause();
         hide();
       }, selection.isFromImage ? openWord : undefined);
-      function openWord(word: WordInSentence, wordEvent: MouseEvent) {
-        void openCard({ text: word.word, getEnd: selection.getEnd, readSurroundings: () => word }, wordEvent);
+      function openWord(word: WordInSentence, { detail }: MouseEvent) {
+        void openCard({ text: word.word, getEnd: selection.getEnd, readSurroundings: () => word }, detail === 0);
       }
       const thisUpdate = ++latestUpdate;
       cardSelection = selection;
       cardTextTop = selection.getEnd().top;
       show(card.element, selection);
-      const isKeyboardClick = event.type === 'click' && event.detail === 0;
-      if (isKeyboardClick || event.type === 'keydown') card.focus();
+      if (isByKeyboard) card.focus();
 
       const result = await requestTranslation(request);
       if (thisUpdate !== latestUpdate) return;
@@ -94,16 +116,76 @@ export default defineContentScript({
     async function startCapture(image: string) {
       hide();
       const thisUpdate = latestUpdate;
-      ui ??= await createUi(ctx, 'reader-ui');
+      const { uiContainer } = await prepareUi(await loadSettings());
       const overlay = await createCaptureOverlay(image, (text, box, event) => {
-        void openCard({ text, getEnd: () => box, isFromImage: true }, event);
+        void openCard({ text, getEnd: () => box, isFromImage: true }, event.type === 'keydown');
       });
       if (thisUpdate !== latestUpdate) return;
-      ui.mount();
-      ui.uiContainer.replaceChildren(overlay);
+      if (!ui!.shadowHost.isConnected) ui!.mount();
+      uiContainer.replaceChildren(overlay);
       overlay.focus();
     }
-    ctx.onInvalidated(onMessage('startCapture', ({ data }) => void startCapture(data)));
+
+    async function notify(text: string) {
+      hide();
+      const thisUpdate = latestUpdate;
+      const { uiContainer } = await prepareUi(await loadSettings());
+      if (thisUpdate !== latestUpdate) return;
+      const notice = createNotice(text);
+      if (!ui!.shadowHost.isConnected) ui!.mount();
+      uiContainer.replaceChildren(notice);
+      ctx.setTimeout(() => {
+        if (notice.isConnected) hide();
+      }, NOTICE_MS);
+    }
+
+    /** Plays or continues text without any button on screen, so problems need a message of their own. */
+    function playAloud(text: string) {
+      speech.attach(text, (_state, error) => {
+        if (error) void notify(SPEECH_ERRORS[error]);
+      });
+      void speech.resume(text);
+    }
+
+    async function runCommand(command: SelectionCommand) {
+      if (command === 'refresh') return void update();
+      if (!isFocusedFrame()) return;
+      if (command === 'listen' && speech.isPlaying()) return speech.pause();
+      const selection = getReadableSelection(document, lastPointer);
+      if (selection && command === 'listen') return playAloud(selection.text);
+      if (command === 'listen' && player.text()) return playAloud(player.text()!);
+      if (!selection) return void notify('Select some English text first.');
+      await prepareUi(await loadSettings());
+      void openCard(selection, true);
+    }
+    ctx.onInvalidated(onMessage('runCommand', ({ data }) => void runCommand(data)));
+
+    let article: { url: string; text: string } | undefined;
+
+    /** Reads the whole article. While it is open in the player, this pauses and continues it. */
+    async function playArticle(): Promise<boolean> {
+      if (article?.url === location.href && speech.getState(article.text) !== 'idle') {
+        if (speech.getState(article.text) === 'playing') speech.pause();
+        else playAloud(article.text);
+        return true;
+      }
+      const text = pdfPage.siyaqReadPdf ? await pdfPage.siyaqReadPdf() : readArticle(document);
+      if (!text) {
+        void notify('No English article was found here. Select the text you want to hear instead.');
+        return false;
+      }
+      article = { url: location.href, text };
+      hide();
+      playAloud(text);
+      return true;
+    }
+
+    if (isMainFrame) {
+      if (pdfPage.siyaqReadPdf) pdfPage.siyaqPlay = playArticle;
+      ctx.onInvalidated(onMessage('startCapture', ({ data }) => void startCapture(data)));
+      ctx.onInvalidated(onMessage('readArticle', playArticle));
+      ctx.onInvalidated(onMessage('pageHostname', () => location.hostname));
+    }
 
     function scheduleUpdate() {
       clearTimeout(timer);
@@ -130,6 +212,10 @@ export default defineContentScript({
     });
     ctx.addEventListener(window, 'scroll', onScroll, options);
     ctx.addEventListener(window, 'resize', hide, options);
+    // A click in another frame never reaches this one, so its icons would stay.
+    ctx.addEventListener(window, 'blur', () => {
+      if (!isMainFrame || document.activeElement instanceof HTMLIFrameElement) hide();
+    });
     ctx.addEventListener(
       window,
       'keydown',
@@ -210,6 +296,15 @@ function createUi(ctx: ContentScriptContext, name: string) {
       container.onmousedown = (event) => event.preventDefault();
     },
   });
+}
+
+function loadSettings(): Promise<ReaderSettings> {
+  return sendMessage('readerSettings');
+}
+
+/** A shortcut reaches every frame of the tab, but only the one the user is in should act. */
+function isFocusedFrame(): boolean {
+  return document.hasFocus() && !(document.activeElement instanceof HTMLIFrameElement);
 }
 
 function createSpeech() {

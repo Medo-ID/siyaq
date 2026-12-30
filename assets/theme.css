@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-:root {
+@utility light-colors {
   --surface: #ffffff;
   --ink: #18181b;
   --muted: #3f3f46;
@@ -10,16 +10,30 @@
   --hover: rgb(0 0 0 / 0.07);
 }
 
+@utility dark-colors {
+  --surface: #191c21;
+  --ink: #fafafa;
+  --muted: #d4d4d8;
+  --track: #a1a1aa;
+  --accent: #a3cffe;
+  --line: rgb(255 255 255 / 0.16);
+  --hover: rgb(255 255 255 / 0.1);
+}
+
+/* Follows the system, unless the user picked a theme in the settings. */
+:root,
+.theme-light {
+  @apply light-colors;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
-    --surface: #191c21;
-    --ink: #fafafa;
-    --muted: #d4d4d8;
-    --track: #a1a1aa;
-    --accent: #a3cffe;
-    --line: rgb(255 255 255 / 0.16);
-    --hover: rgb(255 255 255 / 0.1);
+    @apply dark-colors;
   }
+}
+
+.theme-dark {
+  @apply dark-colors;
 }
 
 @theme inline {

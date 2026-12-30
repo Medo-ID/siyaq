@@ -1,19 +1,21 @@
 export interface VoiceLike {
+  name: string;
   lang: string;
   localService: boolean;
 }
 
 export type VoiceChoice<V> = { kind: 'voice'; voice: V } | { kind: 'no-voice' } | { kind: 'online-only' };
 
-const isEnglish = (voice: VoiceLike) => /^en([-_]|$)/i.test(voice.lang);
+export const isEnglish = (voice: VoiceLike) => /^en([-_]|$)/i.test(voice.lang);
 const isUsEnglish = (voice: VoiceLike) => /^en[-_]us([-_]|$)/i.test(voice.lang);
 
-/** On-device US English first, then other on-device English, then online voices if allowed. */
-export function pickVoice<V extends VoiceLike>(voices: readonly V[], allowOnline: boolean): VoiceChoice<V> {
+/** The user's choice if it can be used, then on-device US English, other on-device English, and online voices if allowed. */
+export function pickVoice<V extends VoiceLike>(voices: readonly V[], allowOnline: boolean, preferred = ''): VoiceChoice<V> {
   const english = voices.filter(isEnglish);
   const local = english.filter((voice) => voice.localService);
   const online = english.filter((voice) => !voice.localService);
-  const voice = local.find(isUsEnglish) ?? local[0] ?? (allowOnline ? (online.find(isUsEnglish) ?? online[0]) : undefined);
+  const chosen = english.find(({ name, localService }) => preferred !== '' && name === preferred && (localService || allowOnline));
+  const voice = chosen ?? local.find(isUsEnglish) ?? local[0] ?? (allowOnline ? (online.find(isUsEnglish) ?? online[0]) : undefined);
   if (voice) return { kind: 'voice', voice };
   return online.length > 0 ? { kind: 'online-only' } : { kind: 'no-voice' };
 }

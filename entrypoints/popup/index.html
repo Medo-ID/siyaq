@@ -10,7 +10,8 @@
     <main class="flex flex-col gap-4">
       <header class="flex items-center gap-2.5">
         <img src="/icon/48.png" alt="" class="size-7" />
-        <h1 class="text-base font-semibold">Siyaq</h1>
+        <h1 class="flex-1 text-base font-semibold">Siyaq</h1>
+        <button id="settings-button" type="button" class="action">Settings</button>
       </header>
       <label class="flex items-center justify-between gap-4">
         <span>Enabled everywhere</span>
@@ -24,10 +25,11 @@
         <input id="site-toggle" type="checkbox" role="switch" class="switch" aria-describedby="site-status" disabled />
       </label>
       <div class="grid grid-cols-2 gap-2">
+        <button id="article-button" type="button" class="action col-span-2" disabled>Read this article aloud</button>
         <button id="capture-button" type="button" class="action" disabled>Capture text</button>
         <button id="pdf-button" type="button" class="action">Open a PDF</button>
       </div>
-      <p id="capture-note" class="-mt-2 text-xs text-muted">Capture reads text in images and paused videos.</p>
+      <p id="note" role="status" class="-mt-2 text-xs text-muted">Capture reads text in images and paused videos.</p>
       <hr class="border-line" />
       <label class="flex flex-col gap-1">
         <span class="flex justify-between gap-4">
@@ -35,15 +37,6 @@
           <output id="rate-value" for="rate-input" class="text-muted"></output>
         </span>
         <input id="rate-input" type="range" min="0.5" max="2" step="0.1" class="accent-accent" disabled />
-      </label>
-      <label class="flex items-center justify-between gap-4">
-        <span class="min-w-0">
-          Allow online voices
-          <span id="online-voices-note" class="block text-xs text-muted">
-            Online voices may send the text you pronounce to a remote speech service.
-          </span>
-        </span>
-        <input id="online-voices-toggle" type="checkbox" role="switch" class="switch" aria-describedby="online-voices-note" disabled />
       </label>
     </main>
     <script type="module" src="./main.ts"></script>

@@ -2,10 +2,11 @@ import type { SpeechError } from '@/utils/speech/provider';
 import type { SpeechListener, SpeechSession, SpeechState } from '@/utils/speech/session';
 import { createIconButton, el, setIconButton } from './dom';
 
-const SPEECH_ERRORS: Record<SpeechError, string> = {
+export const SPEECH_ERRORS: Record<SpeechError, string> = {
   'no-voice': 'No English voice is available on this device.',
   'online-only':
-    'Only online voices are available on this device. To use them, turn on "Allow online voices" in the extension settings (its icon in the browser toolbar).',
+    'Only online voices are available on this device. To use them, turn on "Allow online voices" in Siyaq\'s settings.',
+  blocked: 'The browser needs one click on the page before it plays sound. Click anywhere, then try again.',
   failed: 'Pronunciation did not work. Please try again.',
 };
 

@@ -1,0 +1,29 @@
+/* Shared by our own pages: the popup, the settings, and the PDF reader. */
+@import './theme.css';
+
+:root {
+  color-scheme: light dark;
+}
+
+.theme-light {
+  color-scheme: light;
+}
+
+.theme-dark {
+  color-scheme: dark;
+}
+
+@utility action {
+  @apply cursor-pointer rounded-lg border border-line bg-surface px-2 py-1.5 hover:bg-hover hover:text-accent;
+  @apply focus-visible:outline-2 focus-visible:outline-accent;
+  @apply disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility switch {
+  @apply relative h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-track;
+  @apply before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-surface;
+  @apply before:transition-transform motion-reduce:before:transition-none;
+  @apply checked:bg-accent checked:before:translate-x-4;
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  @apply disabled:cursor-not-allowed disabled:opacity-50;
+}

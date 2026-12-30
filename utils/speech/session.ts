@@ -88,8 +88,8 @@ export function createSpeechSession(provider: SpeechProvider, deps: SessionDeps)
     const settings = await deps.getSettings();
     if (active !== playback) return;
     const outcome = await provider.speak(text.slice(start), {
+      ...settings,
       rate: slow ? SLOW_RATE : settings.rate,
-      allowOnlineVoices: settings.allowOnlineVoices,
       onStart: () => {
         if (active !== playback) return;
         startHeartbeat();
@@ -160,6 +160,7 @@ export function createSpeechSession(provider: SpeechProvider, deps: SessionDeps)
     },
     getState,
     getView,
+    isPlaying: () => active !== null,
     /** Connects the button now on screen. It replaces the one before. */
     attach(text: string, listener: SpeechListener): SpeechState {
       button = { text, listener };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getSiteHostname, isPdfUrl, withSiteEnabled } from './sites';
+import { getSiteHostname, isPdfResponse, isPdfUrl, withSiteEnabled } from './sites';
 
 describe('getSiteHostname', () => {
   it.each([
@@ -50,5 +50,14 @@ describe('isPdfUrl', () => {
 
   it.each([undefined, 'https://a.com/', 'https://a.com/pdf/', 'https://a.com/?file=x.pdf', 'file:///a.pdf'])('rejects %s', (url) => {
     expect(isPdfUrl(url)).toBe(false);
+  });
+});
+
+describe('isPdfResponse', () => {
+  it('accepts PDFs shown in the tab, but not downloads or other files', () => {
+    expect(isPdfResponse('application/pdf', '')).toBe(true);
+    expect(isPdfResponse('Application/PDF; charset=binary', 'inline; filename="a.pdf"')).toBe(true);
+    expect(isPdfResponse('application/pdf', 'attachment; filename="a.pdf"')).toBe(false);
+    expect(isPdfResponse('text/html', '')).toBe(false);
   });
 });

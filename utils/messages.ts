@@ -1,10 +1,31 @@
 import { defineExtensionMessaging } from '@webext-core/messaging';
+import type { KeptPdf } from './pdf-tabs';
+import type { Look } from './settings';
 import type { SpeechSettings } from './speech/provider';
 import type { LocalModelInput } from './translation/local-model';
 import type { TranslationRequest, TranslationResult } from './translation/translate-selection';
 
+export interface ReaderSettings extends Look {
+  showIcons: boolean;
+}
+
+/** `refresh` shows or hides the icons after Siyaq is turned on or off. */
+export type SelectionCommand = 'translate' | 'listen' | 'refresh';
+
 interface ProtocolMap {
-  isActive(): boolean;
+  readerSettings(): ReaderSettings;
+  /** Asked by the background, so a frame follows the settings of the page around it. */
+  pageHostname(): string;
+  /** Sent by the background when the user presses a keyboard shortcut. */
+  runCommand(command: SelectionCommand): void;
+  /** Sent to the page's main frame. Tells whether there was something to read. */
+  readArticle(): boolean;
+  shouldOpenPdf(url: string): boolean;
+  /** Hands a PDF, as base64, to the reader page that is about to open. */
+  keepPdf(pdf: KeptPdf): void;
+  takePdf(url: string): string | null;
+  /** Opens a PDF in the browser's own viewer. */
+  openOriginalPdf(url: string): void;
   translate(request: TranslationRequest): TranslationResult;
   speechSettings(): SpeechSettings;
   /** Sent by a tab while it speaks, to keep other audio lowered. */

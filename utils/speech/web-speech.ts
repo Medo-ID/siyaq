@@ -9,13 +9,13 @@ export function createWebSpeechProvider(synth: SpeechSynthesis | undefined): Spe
 
   return {
     id: 'web-speech',
-    async speak(text, { rate, allowOnlineVoices, onStart, onProgress }) {
+    async speak(text, { rate, allowOnlineVoices, voiceName, onStart, onProgress }) {
       const thisRequest = ++generation;
       if (!synth) return { kind: 'error', reason: 'no-voice' };
       synth.cancel();
       const voices = await loadVoices(synth);
       if (thisRequest !== generation) return { kind: 'stopped' };
-      const choice = pickVoice(voices, allowOnlineVoices);
+      const choice = pickVoice(voices, allowOnlineVoices, voiceName);
       if (choice.kind !== 'voice') return { kind: 'error', reason: choice.kind };
 
       const { voice } = choice;
@@ -32,7 +32,11 @@ export function createWebSpeechProvider(synth: SpeechSynthesis | undefined): Spe
           };
           utterance.onend = () => resolve({ kind: 'ended' });
           utterance.onerror = ({ error }) =>
-            resolve(error === 'canceled' || error === 'interrupted' ? { kind: 'stopped' } : { kind: 'error', reason: 'failed' });
+            resolve(
+              error === 'canceled' || error === 'interrupted'
+                ? { kind: 'stopped' }
+                : { kind: 'error', reason: error === 'not-allowed' ? 'blocked' : 'failed' },
+            );
           synth.speak(utterance);
         });
 

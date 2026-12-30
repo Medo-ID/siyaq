@@ -11,6 +11,8 @@ const send = (type: string, tab?: Browser.tabs.Tab) =>
 describe('lowering audio in every tab', () => {
   it('lowers every tab while one speaks, then restores, ignoring senders that are not tabs', async () => {
     fakeBrowser.reset();
+    // The fake browser has no shortcuts.
+    vi.spyOn(fakeBrowser.commands.onCommand, 'addListener').mockImplementation(() => {});
     const sent = vi.spyOn(fakeBrowser.tabs, 'sendMessage').mockResolvedValue(undefined);
     const reading = await fakeBrowser.tabs.create({});
     const other = await fakeBrowser.tabs.create({});
